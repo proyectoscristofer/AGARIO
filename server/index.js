@@ -72,6 +72,27 @@ app.get('/__mem', (req, res) => {
   });
 });
 
+// Endpoint de diagnóstico: estado de Firebase (dev only)
+app.get('/__fb', async (req, res) => {
+  const { db } = require('./firebase');
+  const info = {
+    hasDb: !!db,
+    hasEnvVar: !!process.env.FIREBASE_SERVICE_ACCOUNT,
+    envVarLength: process.env.FIREBASE_SERVICE_ACCOUNT ? process.env.FIREBASE_SERVICE_ACCOUNT.length : 0,
+    projectId: process.env.GOOGLE_CLOUD_PROJECT || 'agario-f1247'
+  };
+  if (db) {
+    try {
+      const snap = await db.collection('users').limit(1).get();
+      info.firestoreRead = 'ok';
+      info.usersCount = snap.size;
+    } catch (e) {
+      info.firestoreRead = 'error: ' + (e.message || e);
+    }
+  }
+  res.json(info);
+});
+
 // Servir archivos estáticos del cliente
 app.use(express.static(path.join(__dirname, '..', 'public')));
 
