@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>AGAR.IO-CASH</title>
+  <!-- PWA iOS: permite abrir en pantalla completa desde "Añadir a pantalla de inicio" -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="AGAR.IO-CASH" />
+  <meta name="theme-color" content="#0d1520" />
+  <link rel="apple-touch-icon" href="icon.png" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Fondo animado del menú (células flotantes) -->
+  <canvas id="menu-bg"></canvas>
+
+  <!-- Pantalla de inicio -->
+  <div id="menu">
+      <!-- Barra superior: logo a la izquierda, cuenta/saldo/configuración a la derecha -->
+      <div class="topbar">
+        <h1 class="logo">AGAR<span>.IO-CASH</span></h1>
+        <div class="topbar-right">
+          <div id="top-user" class="hidden">
+            <span id="top-username"></span>
+          </div>
+          <div id="top-balance" class="hidden">
+            <span class="top-balance-item">🇻🇪 <span id="top-balance-bs">0,00</span></span>
+            <span class="top-balance-item">💵 <span id="top-balance-usdt">0,00</span></span>
+          </div>
+          <button id="recharge-top-btn" class="hidden" title="Recargar saldo">💳 <span class="btn-text">Recargar saldo</span></button>
+                              <button id="top-recharge-admin-btn" class="hidden" title="Administrar recargas">🛡️ <span class="btn-text">Recargas</span></button>
+                              <button id="top-logout-btn" class="hidden" title="Cerrar sesión">🚪 <span class="btn-text">Salir</span></button>
+                              <div id="gear-btn" class="hidden" title="Configuración">⚙️</div>
+        </div>
+      </div>
+        <p class="tagline">Come, crece y domina el mapa</p>
+
+      <div class="menu-grid">
+        <!-- Panel central: cuenta (login/salas) -->
+        <div class="menu-side">
+          <div class="menu-box" id="auth-box">
+            <div id="auth-logged-out">
+              <input id="auth-username" type="text" maxlength="16" placeholder="Usuario" autocomplete="off" />
+              <input id="auth-email" type="email" maxlength="64" placeholder="Correo electrónico" autocomplete="off" class="hidden" />
+              <input id="auth-password" type="password" maxlength="32" placeholder="Contraseña" autocomplete="off" />
+              <input id="auth-confirm-password" type="password" maxlength="32" placeholder="Confirmar contraseña" autocomplete="off" class="hidden" />
+              <div class="auth-btns">
+                <button id="auth-register-btn">Registrarse</button>
+                <button id="auth-login-btn">Iniciar sesión</button>
+              </div>
+              <a id="forgot-password-link" href="/reset-password.html">¿Olvidaste tu contraseña?</a>
+              <p id="auth-msg"></p>
+            </div>
+            <div id="auth-logged-in" class="hidden">
+                                                  <!-- Botón para volver a entrar a PVP (visible cuando PVP está oculto) -->
+                                                  <button id="pvp-enter-btn" class="room-btn hidden">⚔️ PVP</button>
+                                                                          <!-- Sección PVP: salas de juego -->
+                                                                          <div id="pvp-section">
+                            <div class="box-title pvp-title">⚔️ PVP</div>
+                            <!-- Selección de sala: BOLÍVARES o USDT -->
+                            <div id="room-select" class="hidden">
+                                                          <button id="room-select-back" class="room-btn back-btn">← Volver</button>
+                              <button id="room-bs-btn" class="room-btn">🇻🇪 BOLÍVARES</button>
+                              <button id="room-usd-btn" class="room-btn">💵 USDT</button>
+                            </div>
+                            <!-- Sub-salas de BOLÍVARES: 10 BS, 50 BS, 500 BS -->
+                            <div id="subroom-bs" class="subroom-select hidden">
+                              <div class="box-title">🇻🇪 Sala BOLÍVARES</div>
+                              <button id="subroom-bs-10" class="room-btn subroom-btn">10 BS</button>
+                              <button id="subroom-bs-50" class="room-btn subroom-btn">50 BS</button>
+                              <button id="subroom-bs-500" class="room-btn subroom-btn">500 BS</button>
+                              <button id="subroom-bs-back" class="room-btn back-btn">← Volver</button>
+                            </div>
+                            <!-- Sub-salas de USDT: 1$, 5$ -->
+                            <div id="subroom-usd" class="subroom-select hidden">
+                              <div class="box-title">💵 Sala USDT</div>
+                              <button id="subroom-usd-1" class="room-btn subroom-btn">1$</button>
+                              <button id="subroom-usd-5" class="room-btn subroom-btn">5$</button>
+                              <button id="subroom-usd-back" class="room-btn back-btn">← Volver</button>
+                            </div>
+                            <button id="play-btn" class="hidden">▶ Jugar</button>
+                          </div>
+                                                      <!-- Sección Recargas (solo admin): administrar recargas -->
+                                                      <div id="recharge-section" class="hidden">
+                                                        <div class="box-title pvp-title">💳 Recargas</div>
+                                                        <button id="recharge-section-back" class="room-btn back-btn">← Volver</button>
+                                                        <!-- Panel de administrador: aprobar recargas -->
+                                                        <div id="admin-panel">
+                                                                                                                  <div id="admin-recharges"></div>
+                                                                                                                  <button id="admin-refresh" class="room-btn">🔄 Actualizar</button>
+                                                                                                                </div>
+                                                      </div>
+                                                    </div>
+                                      </div>
+                                    </div>
+                                  </div>
+                                </div>
+
+  <!-- Modal de configuración (abre con el engranaje) -->
+  <div id="settings-modal" class="hidden">
+    <div class="settings-modal-box settings-wide">
+      <div class="box-title">⚙️ Configuración</div>
+
+          <!-- Botones de subcategorías -->
+          <div class="settings-subcats">
+            <button class="room-btn subcat-btn active" data-subcat="jugador">🎮 Jugador</button>
+            <button class="room-btn subcat-btn" data-subcat="opciones">⚙️ Opciones</button>
+            <button class="room-btn subcat-btn" data-subcat="hud">🎨 HUD</button>
+            <button class="room-btn subcat-btn" data-subcat="editor" id="subcat-editor-btn">🔘 Editor de botones</button>
+          </div>
+
+          <!-- Subcategoría: Jugador -->
+          <div class="settings-section subcat-panel" data-panel="jugador">
+            <div class="box-title">🎮 Jugador</div>
+            <input id="name-input" type="text" maxlength="16" placeholder="Tu nombre" autocomplete="off" />
+            <div class="skin-row" id="skin-row"></div>
+          </div>
+
+          <!-- Subcategoría: Opciones -->
+          <div class="settings-section subcat-panel hidden" data-panel="opciones">
+            <div class="box-title">⚙️ Opciones</div>
+            <label class="sound-toggle"><input type="checkbox" id="music-toggle" checked /> 🎵 Música</label>
+            <label class="sound-toggle"><input type="checkbox" id="joy-toggle" checked /> 🕹️ Joystick</label>
+            <label class="sound-toggle"><input type="checkbox" id="lowres-toggle" /> 📱 Bajos recursos</label>
+          </div>
+
+          <!-- Subcategoría: HUD -->
+          <div class="settings-section subcat-panel hidden" data-panel="hud">
+            <div class="box-title">🎨 HUD</div>
+            <div class="settings-hud-row">
+              <button id="hud-edit-btn" class="room-btn">🎨 Editar HUD</button>
+              <button id="hud-reset-btn" class="room-btn back-btn">↺ Restablecer</button>
+            </div>
+            <p class="hint">Mueve con el ratón · Espacio para dividir · W para expulsar · T para turbo · F para disparar</p>
+          </div>
+
+          <!-- Subcategoría: Editor de botones (solo admin) -->
+          <div class="settings-section subcat-panel hidden" data-panel="editor" id="btn-editor-section">
+            <div class="box-title">🔘 Editor de botones</div>
+            <label class="sound-toggle"><input type="checkbox" id="btn-editor-toggle" /> ✏️ Editor</label>
+            <p class="hint">Activa el editor para ver el icono de lápiz en cada botón y modificar su tamaño e imagen.</p>
+          </div>
+
+          <button id="settings-close" class="room-btn back-btn">✖ Cerrar</button>
+        </div>
+      </div>
+
+              <!-- Modal de edición de botón individual -->
+              <div id="btn-edit-modal" class="hidden">
+                <div class="settings-modal-box">
+                  <div class="box-title">✏️ Editar botón</div>
+                  <div class="btn-editor">
+                                      <p id="btn-edit-current" class="btn-edit-current"></p>
+                                      <label class="btn-editor-field">
+                                        <span>Ancho (px)</span>
+                                        <input id="btn-edit-width" type="number" min="50" max="600" />
+                                      </label>
+                                      <label class="btn-editor-field">
+                                        <span>Alto (px)</span>
+                                        <input id="btn-edit-height" type="number" min="20" max="200" />
+                                      </label>
+                    <label class="btn-editor-field btn-editor-file">
+                      <span>Imagen del botón</span>
+                      <input id="btn-edit-image" type="file" accept="image/*" />
+                    </label>
+                    <div class="btn-editor-actions">
+                      <button id="btn-edit-save" class="room-btn">💾 Guardar</button>
+                      <button id="btn-edit-cancel" class="room-btn back-btn">✖ Cancelar</button>
+                    </div>
+                    <p id="btn-edit-msg"></p>
+                  </div>
+                </div>
+              </div>
+
+  <!-- Modal de recarga de saldo (abre con el botón 💳) -->
+  <div id="recharge-modal" class="hidden">
+    <div class="settings-modal-box settings-wide">
+      <div class="box-title">💳 Recarga de saldo</div>
+
+        <!-- Selección del tipo de recarga: Bs o USDT -->
+        <div class="settings-section">
+          <div class="recharge-type-select">
+            <button id="recharge-type-bs" class="recharge-type-btn selected">🇻🇪 Recargar en Bs.</button>
+            <button id="recharge-type-usdt" class="recharge-type-btn">💵 Recargar con USDT</button>
+          </div>
+        </div>
+
+        <!-- Recarga de saldo (Bs. por pago móvil) -->
+        <div id="recharge-bs-section" class="settings-section">
+          <div class="recharge-amounts">
+            <button class="recharge-amount" data-amount="10">10 Bs</button>
+            <button class="recharge-amount" data-amount="50">50 Bs</button>
+            <button class="recharge-amount" data-amount="100">100 Bs</button>
+            <button class="recharge-amount" data-amount="500">500 Bs</button>
+          </div>
+          <div class="recharge-bs-cols">
+            <div class="recharge-bs-left">
+              <input id="recharge-amount" type="number" min="1" step="0.01" placeholder="Monto en Bs." autocomplete="off" />
+              <input id="recharge-ref" type="text" maxlength="60" placeholder="N° de referencia / comprobante" autocomplete="off" />
+              <button id="recharge-submit" class="room-btn">✅ Ya deposité</button>
+              <p id="recharge-msg"></p>
+            </div>
+            <div class="payment-info">
+              <div class="payment-title">💳 Pago móvil</div>
+              <p>Banco: <b id="pay-bank">Banesco</b></p>
+              <p>Teléfono: <b id="pay-phone">0412-0000000</b></p>
+              <p>Cédula: <b id="pay-id">V-00000000</b></p>
+              <p>Titular: <b id="pay-name">AGAR.IO-CASH</b></p>
+            </div>
+          </div>
+          <!-- Sección de recargas (historial) -->
+          <div class="box-title recharge-history-title">📋 Mis recargas</div>
+          <div id="recharge-history"></div>
+        </div>
+
+        <!-- Recarga de saldo (cripto: USDT BEP20/TRC20, BTC) -->
+        <div id="recharge-usdt-section" class="settings-section hidden">
+          <div class="box-title">🪙 Recarga cripto (Paykassa)</div>
+          <div class="crypto-methods">
+            <button class="crypto-method selected" data-method="usdt-trc20">💵 USDT TRC20</button>
+            <button class="crypto-method" data-method="usdt-bep20">🟡 USDT BEP20</button>
+            <button class="crypto-method" data-method="btc">₿ BTC</button>
+          </div>
+          <input id="crypto-amount" type="number" min="1" step="0.01" placeholder="Monto en USDT / BTC" autocomplete="off" />
+          <button id="crypto-recharge-submit" class="room-btn">🪙 Generar pago</button>
+          <div id="crypto-payment" class="hidden">
+            <div class="payment-info">
+              <div class="payment-title">💳 Paga con cripto</div>
+              <p id="crypto-payment-info"></p>
+              <div id="crypto-qr-wrap" class="hidden">
+                <img id="crypto-qr" alt="QR de pago" />
+                <p id="crypto-wallet" class="crypto-wallet"></p>
+              </div>
+            </div>
+            <a id="crypto-payment-link" href="#" target="_blank" rel="noopener" class="room-btn hidden">🔗 Ir a pagar</a>
+          </div>
+          <p id="crypto-recharge-msg"></p>
+          <div class="box-title recharge-history-title">📋 Mis recargas cripto</div>
+          <div id="crypto-recharge-history"></div>
+        </div>
+
+        <button id="recharge-close" class="room-btn back-btn">✖ Cerrar</button>
+      </div>
+    </div>
+
+    <!-- Juego -->
+  <canvas id="game-canvas"></canvas>
+
+  <!-- Toast flotante de aviso -->
+  <div id="toast" class="hidden">
+    <span id="toast-text"></span>
+  </div>
+
+  <!-- Joystick virtual (móvil) -->
+  <div id="joystick-base" class="hidden">
+    <div id="joystick-thumb"></div>
+  </div>
+
+  <!-- HUD -->
+  <div id="hud" class="hidden">
+      <div id="score-wrap">
+        <div id="score">0</div>
+        <div id="money" class="hidden">💰 0,00</div>
+      </div>
+        <div id="top-left">
+          <div id="fps-counter">60 FPS</div>
+          <div id="inspector-btn" title="Inspector (I)">🔍</div>
+        </div>
+      <!-- Zona segura: tiempo restante de la partida -->
+      <div id="zone-hud" class="hidden">
+        <span id="zone-timer">10:00</span>
+        <span id="zone-warning" class="hidden">⚠️ ¡Fuera de la zona!</span>
+      </div>
+      <!-- Botón salir al menú -->
+      <div id="menu-btn" title="Salir al menú">🏠</div>
+      <!-- Botón de pantalla completa (iPhone) -->
+      <div id="fullscreen-btn" title="Pantalla completa">⛶</div>
+      <!-- Botón guardar configuración HUD (solo visible en modo edición) -->
+      <div id="hud-save-btn" class="hidden" title="Guardar configuración del HUD">💾</div>
+      <div id="leaderboard"></div>
+      <div id="minimap-wrap"><canvas id="minimap"></canvas></div>
+      <!-- Botones de zoom -->
+      <div id="zoom-btns">
+        <div id="zoom-in-btn" title="Acercar">＋</div>
+        <div id="zoom-out-btn" title="Alejar">－</div>
+      </div>
+      <!-- Botón de división (móvil) -->
+      <div id="split-btn" title="Dividir (Espacio)">
+        <div id="split-icon">✂️</div>
+      </div>
+      <!-- Botón de turbo -->
+      <div id="turbo-btn" title="Turbo (T): velocidad x2">
+        <div id="turbo-icon">⚡</div>
+        <div id="turbo-cooldown"></div>
+      </div>
+      <!-- Botón del misil -->
+      <div id="splitter-btn" title="Misil (F): divide a quien golpea">
+        <div id="splitter-icon">🚀</div>
+        <div id="splitter-status">0</div>
+        <div id="guided-icon" class="hidden" title="Misil teledirigido: divide en 5 partes">🚀</div>
+      </div>
+      <!-- Botón de la telaraña (atrae a la célula impactada por 3s) -->
+      <div id="web-btn" title="Telaraña (G): atrae a la célula impactada por 3 segundos">
+        <div id="web-icon">🕸️</div>
+        <div id="web-status">0</div>
+      </div>
+      <!-- Botón del centinela (busca power-ups y los lleva al jugador) -->
+      <div id="sentinel-btn" title="Centinela: busca power-ups y te los trae">
+        <div id="sentinel-icon">🛡️</div>
+              <div id="sentinel-cooldown" class="hidden">0</div>
+            </div>
+      <!-- Indicador de enfriamiento de fusión -->
+      <div id="merge-cooldown" class="hidden"></div>
+    </div>
+
+  <!-- Mensaje de muerte -->
+  <div id="death-screen" class="hidden">
+    <h2>Has sido comido</h2>
+    <p id="death-score"></p>
+    <button id="respawn-btn">Reaparecer</button>
+  </div>
+
+  <!-- Overlay: desconexión con botón de reanudar -->
+  <div id="disconnect-screen" class="hidden">
+    <h2>⚠️ Conexión perdida</h2>
+    <p>Tu partida se guardó. Puedes reanudarla.</p>
+    <button id="resume-btn">▶ Reanudar partida</button>
+  </div>
+
+  <!-- Overlay: girar el dispositivo (móvil en vertical) -->
+  <div id="rotate-overlay" class="hidden">
+    <div class="rotate-box">
+      <div class="rotate-icon">📱</div>
+      <h2>Gira tu dispositivo</h2>
+      <p>El juego se juega en horizontal</p>
+    </div>
+  </div>
+
+  <!-- Overlay: consejos antes de entrar a la partida -->
+  <div id="tips-overlay" class="hidden">
+    <div class="tips-box">
+      <div class="tips-icon" id="tips-icon">💡</div>
+      <h2 id="tips-title">Consejo</h2>
+      <p id="tips-text"></p>
+      <div class="tips-dots" id="tips-dots"></div>
+      <div class="tips-btns">
+        <button id="tips-skip" class="room-btn back-btn">Saltar</button>
+        <button id="tips-next" class="room-btn">Siguiente ▶</button>
+      </div>
+    </div>
+  </div>
+
+    <!-- Panel del inspector -->
+    <div id="inspector-panel" class="hidden"></div>
+
+    <script src="config.js"></script>
+    <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+    <script type="importmap">
+      {
+        "imports": {
+          "firebase/app": "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js",
+          "firebase/analytics": "https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics.js",
+          "firebase/auth": "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js",
+          "firebase/firestore": "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js"
+        }
+      }
+    </script>
+        <script src="audio.js"></script>
+            <script src="inspector.js"></script>
+            <script src="client.js"></script>
+            <script type="module" src="firebase.js"></script>
+          </body>
+        </html>

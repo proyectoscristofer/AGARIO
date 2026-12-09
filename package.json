@@ -1,0 +1,17 @@
+{
+  "name": "agariio-clone",
+  "version": "1.0.0",
+  "description": "Un clon multijugador de agar.io con Node.js + Socket.io",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node server/index.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "firebase-admin": "^14.5.1",
+    "nodemailer": "^10.6.3",
+    "qrcode": "^1.5.4",
+    "socket.io": "^4.7.5"
+  }
+}

@@ -1,0 +1,16 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Leaderboard global: lectura pública, escritura permitida
+    match /scores/{scoreId} {
+      allow read: if true;
+      allow create: if true;
+      allow update, delete: if false;
+    }
+
+    // El resto de colecciones solo las usa el servidor (Firebase Admin)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

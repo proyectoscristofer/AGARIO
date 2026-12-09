@@ -1,0 +1,33 @@
+# Configuración para Render (https://render.com)
+# Despliega el backend del juego agar.io
+services:
+  - type: web
+    name: agario-server
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: node server/index.js
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 3000
+      # JSON de la service account de Firebase (agario-f1247).
+      # Se pega el contenido de service-account.json en el dashboard de Render.
+      - key: FIREBASE_SERVICE_ACCOUNT
+        sync: false
+      # Correo SMTP para restauración de contraseña (Gmail app password)
+      - key: EMAIL_USER
+        sync: false
+      - key: EMAIL_PASS
+        sync: false
+      # URL pública del juego (para el enlace de restauración)
+      - key: APP_URL
+        value: https://agario-f1247.web.app
+      # Paykassa (recargas cripto)
+      - key: PAYKASSA_SCI_ID
+        sync: false
+      - key: PAYKASSA_SCI_KEY
+        sync: false
+      - key: PAYKASSA_TEST
+        sync: false
