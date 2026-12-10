@@ -3,16 +3,16 @@
 const CONFIG = {
   // Servidor
   PORT: 3000,
-  TICK_RATE: 60, // ticks por segundo del servidor
-  TICK_MS: 1000 / 60,
+  TICK_RATE: 30, // ticks por segundo del servidor (30 es suficiente y consume la mitad de CPU)
+  TICK_MS: 1000 / 30,
 
   // Mundo
   WORLD_SIZE: 4000, // lado del mundo cuadrado (en unidades)
-  FOOD_COUNT: 800,
-  VIRUS_COUNT: 30,
-  PELLET_COUNT: 120,
-  BOT_COUNT: 12,
-  POWERUP_COUNT: 16, // power-ups en el mapa
+  FOOD_COUNT: 400, // menos comida = menos CPU
+  VIRUS_COUNT: 20,
+  PELLET_COUNT: 80,
+  BOT_COUNT: 4, // menos bots = menos CPU
+  POWERUP_COUNT: 10, // power-ups en el mapa
 
   // Lobby / sala
   MAX_PLAYERS_PER_ROOM: 15, // máximo de jugadores humanos por sala
