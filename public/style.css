@@ -2348,6 +2348,20 @@ body.hud-editing .hud-editable:hover {
   z-index: 5;
 }
 
+/* Contador de latencia (ms) */
+#ms-counter {
+  font-size: 13px;
+  font-weight: 700;
+  color: #51cf66;
+  background: rgba(0, 0, 0, 0.5);
+  padding: 4px 10px;
+  border-radius: 10px;
+  border: 1px solid rgba(81, 207, 102, 0.3);
+  font-family: monospace;
+  pointer-events: none;
+  z-index: 5;
+}
+
 #leaderboard {
   position: absolute;
   top: 20px;

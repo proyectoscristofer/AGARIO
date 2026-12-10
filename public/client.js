@@ -2662,6 +2662,13 @@ function render() {
             el.textContent = fps + ' FPS';
             el.style.color = fps >= 50 ? '#51cf66' : (fps >= 30 ? '#ffd43b' : '#ff6b6b');
           }
+          // Contador de latencia (ms) al lado del FPS
+          const msEl = document.getElementById('ms-counter');
+          if (msEl) {
+            const ms = perfMonitor.lastLatency || 0;
+            msEl.textContent = ms >= 3000 ? '∞ ms' : ms + ' ms';
+            msEl.style.color = ms < 100 ? '#51cf66' : (ms < 250 ? '#ffd43b' : '#ff6b6b');
+          }
           fpsFrames = 0;
           fpsLastTime = now;
         }
