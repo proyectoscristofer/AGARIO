@@ -2917,14 +2917,20 @@ document.getElementById('name-input').addEventListener('keydown', (e) => {
 
 // ---------- Registro / inicio de sesión ----------
 const authMsg = document.getElementById('auth-msg');
+const authLoading = document.getElementById('auth-loading');
 function setAuthMsg(text, isError) {
   if (!authMsg) return;
   authMsg.textContent = text || '';
   authMsg.style.color = isError ? '#ff6b6b' : '#51cf66';
 }
+function setAuthLoading(show) {
+  if (!authLoading) return;
+  authLoading.classList.toggle('hidden', !show);
+}
 
 // Resultado del registro
 socket.on('register_result', (res) => {
+  setAuthLoading(false);
   if (res && res.ok) {
     currentUser = res.user.username;
     isAdmin = !!(res.user && res.user.isAdmin);
@@ -2938,6 +2944,7 @@ socket.on('register_result', (res) => {
 
 // Resultado del inicio de sesión
 socket.on('login_result', (res) => {
+  setAuthLoading(false);
   if (res && res.ok) {
     currentUser = res.user.username;
     isAdmin = !!(res.user && res.user.isAdmin);
@@ -3994,6 +4001,7 @@ let registerMode = false;
 
 function setRegisterMode(active) {
   registerMode = active;
+  setAuthLoading(false);
   if (authEmail) authEmail.classList.toggle('hidden', !active);
   if (authConfirmPassword) authConfirmPassword.classList.toggle('hidden', !active);
   const regBtn = document.getElementById('auth-register-btn');
@@ -4011,6 +4019,8 @@ document.getElementById('auth-register-btn').addEventListener('click', () => {
   if (!u || !p) { setAuthMsg('Completa usuario y contraseña', true); return; }
   if (!e || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)) { setAuthMsg('Ingresa un correo válido', true); return; }
   if (p !== cp) { setAuthMsg('Las contraseñas no coinciden', true); return; }
+  setAuthMsg('');
+  setAuthLoading(true);
   socket.emit('register', { username: u, email: e, password: p });
 });
 
@@ -4019,6 +4029,8 @@ document.getElementById('auth-login-btn').addEventListener('click', () => {
   const u = document.getElementById('auth-username').value;
   const p = document.getElementById('auth-password').value;
   if (!u || !p) { setAuthMsg('Completa usuario y contraseña', true); return; }
+  setAuthMsg('');
+  setAuthLoading(true);
   socket.emit('login', { username: u, password: p });
 });
 
@@ -4026,6 +4038,7 @@ function logout() {
   currentUser = null;
   selectedRoom = null;
   selectedSubroom = null;
+  setAuthLoading(false);
   document.getElementById('auth-logged-out').classList.remove('hidden');
   document.getElementById('auth-logged-in').classList.add('hidden');
     document.getElementById('room-select').classList.add('hidden');
