@@ -212,14 +212,14 @@ async function getRecharges(username) {
   if (!username) return { list: [] };
   if (!db) return { list: [] };
   try {
+    // Sin índice compuesto: traer todas y filtrar/ordenar en memoria
     const snap = await db.collection(RECHARGES_COLLECTION)
-      .where('username', '==', username)
-      .orderBy('createdAt', 'desc')
-      .limit(20)
+      .limit(200)
       .get();
     const list = [];
     snap.forEach((d) => {
       const r = d.data();
+      if (r.username !== username) return;
       list.push({
         id: d.id,
         amount: r.amount || 0,
@@ -228,7 +228,9 @@ async function getRecharges(username) {
         createdAt: r.createdAt || 0
       });
     });
-    return { list };
+    // Ordenar por fecha (más recientes primero)
+    list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    return { list: list.slice(0, 20) };
   } catch (e) {
     console.error('[AUTH] Error listando recargas:', e);
     return { list: [] };
@@ -279,14 +281,14 @@ async function rejectRecharge(id) {
 async function getPendingRecharges() {
   if (!db) return { list: [] };
   try {
+    // Sin índice compuesto: traer todas y filtrar/ordenar en memoria
     const snap = await db.collection(RECHARGES_COLLECTION)
-      .where('status', '==', 'pending')
-      .orderBy('createdAt', 'asc')
-      .limit(50)
+      .limit(200)
       .get();
     const list = [];
     snap.forEach((d) => {
       const r = d.data();
+      if (r.status !== 'pending') return;
       list.push({
         id: d.id,
         username: r.username || '',
@@ -295,7 +297,9 @@ async function getPendingRecharges() {
         createdAt: r.createdAt || 0
       });
     });
-    return { list };
+    // Ordenar por fecha (más antiguas primero)
+    list.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+    return { list: list.slice(0, 50) };
   } catch (e) {
     console.error('[AUTH] Error listando recargas pendientes:', e);
     return { list: [] };
