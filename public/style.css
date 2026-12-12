@@ -3834,3 +3834,143 @@ body.hud-editing .hud-editable:hover {
     padding-bottom: 70px;
   }
 }
+
+/* ===== Mejora visual de la barra inferior en móvil ===== */
+@media (max-width: 768px) {
+  .topbar-right {
+    padding: 10px 12px;
+    gap: 8px;
+    background: linear-gradient(180deg, rgba(14, 22, 40, 0.98), rgba(8, 13, 25, 0.98));
+    border-top: 1px solid rgba(64, 204, 221, 0.35);
+    box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.45);
+    height: auto;
+    min-height: 60px;
+  }
+  #recharge-top-btn,
+  #top-recharge-admin-btn,
+  #top-logout-btn {
+    flex: 1;
+    height: 42px;
+    padding: 0 8px;
+    font-size: 12px;
+    font-weight: 700;
+    border-radius: 14px;
+    white-space: nowrap;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    letter-spacing: 0.3px;
+    transition: transform 0.15s, box-shadow 0.15s, background 0.15s;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);
+  }
+  #recharge-top-btn {
+    background: linear-gradient(135deg, rgba(81, 207, 102, 0.35), rgba(81, 207, 102, 0.15));
+    border: 1px solid rgba(81, 207, 102, 0.55);
+  }
+  #recharge-top-btn:active {
+    transform: scale(0.95);
+    background: linear-gradient(135deg, rgba(81, 207, 102, 0.5), rgba(81, 207, 102, 0.25));
+  }
+  #top-recharge-admin-btn {
+    background: linear-gradient(135deg, rgba(255, 212, 59, 0.35), rgba(255, 212, 59, 0.15));
+    border: 1px solid rgba(255, 212, 59, 0.55);
+  }
+  #top-recharge-admin-btn:active {
+    transform: scale(0.95);
+    background: linear-gradient(135deg, rgba(255, 212, 59, 0.5), rgba(255, 212, 59, 0.25));
+  }
+  #top-logout-btn {
+    background: linear-gradient(135deg, rgba(255, 107, 107, 0.35), rgba(255, 107, 107, 0.15));
+    border: 1px solid rgba(255, 107, 107, 0.55);
+  }
+  #top-logout-btn:active {
+    transform: scale(0.95);
+    background: linear-gradient(135deg, rgba(255, 107, 107, 0.5), rgba(255, 107, 107, 0.25));
+  }
+  #gear-btn {
+    width: 42px;
+    height: 42px;
+    font-size: 18px;
+    flex-shrink: 0;
+    border-radius: 14px;
+    background: linear-gradient(135deg, rgba(77, 171, 247, 0.35), rgba(77, 171, 247, 0.15));
+    border: 1px solid rgba(77, 171, 247, 0.55);
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+  #gear-btn:active {
+    transform: scale(0.95) rotate(45deg);
+  }
+}
+
+/* ===== Barra inferior mejorada (con !important para ganar prioridad) ===== */
+@media (max-width: 768px) {
+  .topbar-right {
+    padding: 10px 12px !important;
+    gap: 8px !important;
+    background: linear-gradient(180deg, rgba(14, 22, 40, 0.98), rgba(8, 13, 25, 0.98)) !important;
+    border-top: 1px solid rgba(64, 204, 221, 0.35) !important;
+    box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.45) !important;
+    height: auto !important;
+    min-height: 60px !important;
+  }
+  #recharge-top-btn,
+  #top-recharge-admin-btn,
+  #top-logout-btn {
+    flex: 1 !important;
+    height: 42px !important;
+    padding: 0 8px !important;
+    font-size: 12px !important;
+    font-weight: 700 !important;
+    border-radius: 14px !important;
+    white-space: nowrap !important;
+    min-width: 0 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 4px !important;
+    letter-spacing: 0.3px !important;
+    transition: transform 0.15s, box-shadow 0.15s, background 0.15s !important;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3) !important;
+  }
+  #recharge-top-btn {
+    background: linear-gradient(135deg, rgba(81, 207, 102, 0.35), rgba(81, 207, 102, 0.15)) !important;
+    border: 1px solid rgba(81, 207, 102, 0.55) !important;
+  }
+  #recharge-top-btn:active {
+    transform: scale(0.95) !important;
+    background: linear-gradient(135deg, rgba(81, 207, 102, 0.5), rgba(81, 207, 102, 0.25)) !important;
+  }
+  #top-recharge-admin-btn {
+    background: linear-gradient(135deg, rgba(255, 212, 59, 0.35), rgba(255, 212, 59, 0.15)) !important;
+    border: 1px solid rgba(255, 212, 59, 0.55) !important;
+  }
+  #top-recharge-admin-btn:active {
+    transform: scale(0.95) !important;
+    background: linear-gradient(135deg, rgba(255, 212, 59, 0.5), rgba(255, 212, 59, 0.25)) !important;
+  }
+  #top-logout-btn {
+    background: linear-gradient(135deg, rgba(255, 107, 107, 0.35), rgba(255, 107, 107, 0.15)) !important;
+    border: 1px solid rgba(255, 107, 107, 0.55) !important;
+  }
+  #top-logout-btn:active {
+    transform: scale(0.95) !important;
+    background: linear-gradient(135deg, rgba(255, 107, 107, 0.5), rgba(255, 107, 107, 0.25)) !important;
+  }
+  #gear-btn {
+    width: 42px !important;
+    height: 42px !important;
+    font-size: 18px !important;
+    flex-shrink: 0 !important;
+    border-radius: 14px !important;
+    background: linear-gradient(135deg, rgba(77, 171, 247, 0.35), rgba(77, 171, 247, 0.15)) !important;
+    border: 1px solid rgba(77, 171, 247, 0.55) !important;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3) !important;
+    transition: transform 0.15s, box-shadow 0.15s !important;
+  }
+  #gear-btn:active {
+    transform: scale(0.95) rotate(45deg) !important;
+  }
+}
