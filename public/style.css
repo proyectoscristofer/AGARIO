@@ -360,33 +360,51 @@ body {
     }
   }
 
-  /* Pantallas muy estrechas: el botÃ³n de recarga solo muestra el icono */
-  @media (max-width: 420px) {
-    #recharge-top-btn {
-      width: 36px;
-      padding: 0;
-      font-size: 16px;
-    }
-    #recharge-top-btn .btn-text {
-      display: none;
-    }
-    #top-logout-btn {
-      width: 36px;
-      padding: 0;
-      font-size: 16px;
-    }
-    #top-logout-btn .btn-text {
-      display: none;
-    }
-        #top-recharge-admin-btn {
-          width: 36px;
-          padding: 0;
-          font-size: 16px;
-        }
-        #top-recharge-admin-btn .btn-text {
-          display: none;
-        }
-}
+  /* Pantallas muy estrechas: los botones muestran icono + texto */
+    @media (max-width: 420px) {
+      .topbar-right {
+        grid-template-columns: 1fr 1fr;
+        width: 100%;
+      }
+      #recharge-top-btn {
+        height: 30px;
+        padding: 0 8px;
+        font-size: 11px;
+        border-radius: 15px;
+        white-space: nowrap;
+      }
+      #top-logout-btn {
+        height: 30px;
+        padding: 0 8px;
+        font-size: 11px;
+        border-radius: 15px;
+        white-space: nowrap;
+      }
+      #top-recharge-admin-btn {
+        height: 30px;
+        padding: 0 8px;
+        font-size: 11px;
+        border-radius: 15px;
+        white-space: nowrap;
+      }
+      #gear-btn {
+        width: 30px;
+        height: 30px;
+        font-size: 15px;
+      }
+      #top-user, #top-balance {
+        padding: 4px 8px;
+        font-size: 11px;
+        border-radius: 15px;
+      }
+      #top-username {
+        font-size: 11px;
+        max-width: 70px;
+      }
+      .top-balance-item {
+        font-size: 11px;
+      }
+  }
 
 /* Nombre de usuario junto al saldo */
 #top-user {
@@ -3713,3 +3731,48 @@ body.hud-editing .hud-editable:hover {
           border-radius: 14px;
           cursor: grabbing;
         }
+/* ===== Topbar compacto en móvil (al final para mayor prioridad) ===== */
+@media (max-width: 420px) {
+  .topbar-right {
+    grid-template-columns: 1fr 1fr !important;
+    width: 100% !important;
+  }
+  #recharge-top-btn {
+    height: 30px !important;
+    padding: 0 8px !important;
+    font-size: 11px !important;
+    border-radius: 15px !important;
+    white-space: nowrap !important;
+  }
+  #top-logout-btn {
+    height: 30px !important;
+    padding: 0 8px !important;
+    font-size: 11px !important;
+    border-radius: 15px !important;
+    white-space: nowrap !important;
+  }
+  #top-recharge-admin-btn {
+    height: 30px !important;
+    padding: 0 8px !important;
+    font-size: 11px !important;
+    border-radius: 15px !important;
+    white-space: nowrap !important;
+  }
+  #gear-btn {
+    width: 30px !important;
+    height: 30px !important;
+    font-size: 15px !important;
+  }
+  #top-user, #top-balance {
+    padding: 4px 8px !important;
+    font-size: 11px !important;
+    border-radius: 15px !important;
+  }
+  #top-username {
+    font-size: 11px !important;
+    max-width: 70px !important;
+  }
+  .top-balance-item {
+    font-size: 11px !important;
+  }
+}
