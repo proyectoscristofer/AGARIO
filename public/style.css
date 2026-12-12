@@ -3776,3 +3776,61 @@ body.hud-editing .hud-editable:hover {
     font-size: 11px !important;
   }
 }
+
+/* ===== Barra inferior en móvil (botones del topbar) ===== */
+@media (max-width: 768px) {
+  /* El topbar solo muestra logo + usuario + saldo */
+  .topbar {
+    flex-wrap: nowrap;
+    padding: 8px 12px;
+  }
+  .topbar-info {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-left: auto;
+  }
+  /* Los botones se convierten en barra inferior fija */
+  .topbar-right {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    top: auto;
+    z-index: 100;
+    display: flex;
+    flex-direction: row;
+    justify-content: space-around;
+    align-items: center;
+    gap: 4px;
+    padding: 8px 10px;
+    background: rgba(10, 17, 32, 0.95);
+    border-top: 1px solid rgba(64, 204, 221, 0.25);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    width: 100%;
+    min-width: 0;
+  }
+  /* Botones compactos en la barra inferior */
+  #recharge-top-btn,
+  #top-recharge-admin-btn,
+  #top-logout-btn {
+    flex: 1;
+    height: 40px;
+    padding: 0 6px;
+    font-size: 12px;
+    border-radius: 12px;
+    white-space: nowrap;
+    min-width: 0;
+  }
+  #gear-btn {
+    width: 40px;
+    height: 40px;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+  /* Ajustar el menú para que no quede oculto detrás de la barra inferior */
+  #menu {
+    padding-bottom: 70px;
+  }
+}
