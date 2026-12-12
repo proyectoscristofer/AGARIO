@@ -299,15 +299,29 @@ body {
     top: 0;
     padding: 8px 10px;
     gap: 6px;
-  }
-  .topbar .logo {
-    font-size: 20px;
-  }
-  .topbar-right {
-    gap: 6px;
-    flex-wrap: wrap;
-    justify-content: flex-end;
-  }
+      flex-wrap: wrap;
+    }
+    .topbar .logo {
+      font-size: 20px;
+    }
+    .topbar-right {
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      flex: 1;
+      min-width: 0;
+      display: grid;
+      grid-template-columns: auto auto;
+      justify-content: end;
+      align-items: center;
+    }
+    /* Orden lógico en móvil: usuario, saldo, botones, config */
+    #top-user { order: 1; }
+    #top-balance { order: 2; }
+    #recharge-top-btn { order: 3; }
+    #top-recharge-admin-btn { order: 4; }
+    #top-logout-btn { order: 5; }
+    #gear-btn { order: 6; }
   #top-user {
     padding: 5px 10px;
   }
