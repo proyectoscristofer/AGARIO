@@ -4034,3 +4034,8 @@ body.hud-editing .hud-editable:hover {
     width: 100% !important;
   }
 }
+
+/* ===== Barra inferior: oculta por defecto, visible tras login ===== */
+.topbar-right.hidden {
+  display: none !important;
+}

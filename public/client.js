@@ -318,7 +318,14 @@ SKINS.forEach((skin, i) => {
     // ---------- Socket ----------
         // transports: ['websocket'] evita el upgrade polling→ws que falla con
         // 400 en Cloud Run cuando el polling y el websocket caen en instancias distintas.
-        const socket = io(window.SERVER_URL || undefined, { transports: ['websocket'] });
+            const socket = io(window.SERVER_URL || undefined, {
+              transports: ['websocket'],
+              reconnection: true,
+              reconnectionAttempts: Infinity,
+              reconnectionDelay: 2000,
+              reconnectionDelayMax: 5000,
+              timeout: 20000
+            });
         // Exponer el socket globalmente para el inspector y el monitor de rendimiento
         window.socket = socket;
 
@@ -2966,6 +2973,9 @@ socket.on('login_result', (res) => {
 function showLoggedIn() {
   document.getElementById('auth-logged-out').classList.add('hidden');
   document.getElementById('auth-logged-in').classList.remove('hidden');
+  // Mostrar la barra inferior de botones solo tras iniciar sesión
+  const topbarRight = document.querySelector('.topbar-right');
+  if (topbarRight) topbarRight.classList.remove('hidden');
   const topUsername = document.getElementById('top-username');
   if (topUsername) topUsername.textContent = '👋 ' + currentUser;
   // Usar el nombre de usuario como nombre de jugador
@@ -4026,16 +4036,37 @@ document.getElementById('auth-register-btn').addEventListener('click', () => {
   if (!u || !p) { setAuthMsg('Completa usuario y contraseña', true); return; }
   if (!e || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)) { setAuthMsg('Ingresa un correo válido', true); return; }
   if (p !== cp) { setAuthMsg('Las contraseñas no coinciden', true); return; }
-  setAuthMsg('');
-  setAuthLoading(true);
-  socket.emit('register', { username: u, email: e, password: p });
-});
+    if (!socket.connected) {
+      setAuthMsg('Reconectando al servidor... espera un momento e intenta de nuevo', true);
+      setAuthLoading(true);
+      socket.once('connect', () => {
+        setAuthLoading(false);
+        setAuthMsg('');
+        socket.emit('register', { username: u, email: e, password: p });
+      });
+      return;
+    }
+    setAuthMsg('');
+    setAuthLoading(true);
+    socket.emit('register', { username: u, email: e, password: p });
+  });
 
 document.getElementById('auth-login-btn').addEventListener('click', () => {
   if (registerMode) { setRegisterMode(false); setAuthMsg(''); return; }
   const u = document.getElementById('auth-username').value;
   const p = document.getElementById('auth-password').value;
   if (!u || !p) { setAuthMsg('Completa usuario y contraseña', true); return; }
+  if (!socket.connected) {
+    setAuthMsg('Reconectando al servidor... espera un momento e intenta de nuevo', true);
+    setAuthLoading(true);
+    // Intentar reconectar y reintentar el login
+    socket.once('connect', () => {
+      setAuthLoading(false);
+      setAuthMsg('');
+      socket.emit('login', { username: u, password: p });
+    });
+    return;
+  }
   setAuthMsg('');
   setAuthLoading(true);
   socket.emit('login', { username: u, password: p });
@@ -4062,8 +4093,11 @@ function logout() {
     if (topBalance) topBalance.classList.add('hidden');
     const topUser = document.getElementById('top-user');
     if (topUser) topUser.classList.add('hidden');
-  // Ocultar el panel de administrador al cerrar sesión
-  if (adminPanel) adminPanel.classList.add('hidden');
+    // Ocultar la barra inferior completa al cerrar sesión
+    const topbarRight = document.querySelector('.topbar-right');
+    if (topbarRight) topbarRight.classList.add('hidden');
+    // Ocultar el panel de administrador al cerrar sesión
+    if (adminPanel) adminPanel.classList.add('hidden');
     const topRechargeAdminBtn = document.getElementById('top-recharge-admin-btn');
     if (topRechargeAdminBtn) topRechargeAdminBtn.classList.add('hidden');
     const rechargeSection = document.getElementById('recharge-section');
