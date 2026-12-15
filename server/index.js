@@ -469,6 +469,16 @@ io.on('connection', (socket) => {
       socket.emit('login_result', res);
     });
 
+        // Login con Google
+            socket.on('googleLogin', async (data) => {
+              const res = await auth.googleLogin(data && data.email, data && data.username, data && data.googleUid);
+              if (res && res.ok) {
+                socket.data.username = res.user.username;
+                socket.data.isAdmin = !!res.user.isAdmin;
+              }
+          socket.emit('googleLogin_result', res);
+        });
+
         // Obtener el saldo (BS y USDT) de la cuenta
             socket.on('getBalance', async (data) => {
           const username = data && data.username ? String(data.username) : null;

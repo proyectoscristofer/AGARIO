@@ -92,6 +92,66 @@ async function login(username, password) {
   }
 }
 
+// Login con Google: busca por email, vincula o crea usuario
+async function googleLogin(email, username, googleUid) {
+  email = String(email || '').trim().toLowerCase().slice(0, 64);
+  if (!email) return { ok: false, error: 'Correo requerido' };
+  if (!db) return dbUnavailable();
+  try {
+    // Buscar si existe un usuario con ese email
+    const snap = await db.collection(USERS_COLLECTION)
+      .where('email', '==', email)
+      .limit(1)
+      .get();
+
+    let usernameToUse = '';
+    if (!snap.empty) {
+      // Existe: vincular con el email (mantener saldo)
+      usernameToUse = snap.docs[0].id;
+      const ref = db.collection(USERS_COLLECTION).doc(usernameToUse);
+      await ref.update({ googleUid: googleUid || '' });
+    } else {
+      // No existe: crear usuario con el nombre de Google
+      usernameToUse = String(username || '').slice(0, 16);
+      if (!usernameToUse) usernameToUse = 'user_' + Math.floor(Math.random() * 99999);
+      // Asegurar que el username no exista
+      const existing = await db.collection(USERS_COLLECTION).doc(usernameToUse).get();
+      if (existing.exists) {
+        usernameToUse = usernameToUse + '_' + Math.floor(Math.random() * 999);
+      }
+      await db.collection(USERS_COLLECTION).doc(usernameToUse).set({
+        email,
+        googleUid: googleUid || '',
+        createdAt: Date.now(),
+        bestScore: 0,
+        bsBalance: 0,
+        usdtBalance: 0,
+        isAdmin: false
+      });
+    }
+
+    // Obtener los datos del usuario
+    const userDoc = await db.collection(USERS_COLLECTION).doc(usernameToUse).get();
+    const u = userDoc.data() || {};
+    const isAdminUser = !!(u.isAdmin || ADMIN_USERNAMES.includes(usernameToUse));
+
+    return {
+      ok: true,
+      user: {
+        username: usernameToUse,
+        email: u.email || email,
+        bestScore: u.bestScore || 0,
+        bsBalance: u.bsBalance || 0,
+        usdtBalance: u.usdtBalance || 0,
+        isAdmin: isAdminUser
+      }
+    };
+  } catch (e) {
+    console.error('[AUTH] Error en googleLogin:', e);
+    return { ok: false, error: 'Error del servidor al iniciar con Google' };
+  }
+}
+
 // Actualizar mejor puntaje
 async function updateBestScore(username, score) {
   if (!username) return;
@@ -475,4 +535,4 @@ async function getCryptoRecharges(username) {
   }
 }
 
-module.exports = { register, login, updateBestScore, getBalance, addBalance, requestRecharge, getRecharges, approveRecharge, rejectRecharge, getPendingRecharges, requestPasswordReset, validateResetToken, resetPassword, createCryptoRecharge, confirmCryptoRecharge, getCryptoRecharges, saveHudLayout, getHudLayout };
+module.exports = { register, login, googleLogin, updateBestScore, getBalance, addBalance, requestRecharge, getRecharges, approveRecharge, rejectRecharge, getPendingRecharges, requestPasswordReset, validateResetToken, resetPassword, createCryptoRecharge, confirmCryptoRecharge, getCryptoRecharges, saveHudLayout, getHudLayout };

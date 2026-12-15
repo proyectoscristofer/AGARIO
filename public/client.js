@@ -4072,7 +4072,58 @@ document.getElementById('auth-login-btn').addEventListener('click', () => {
   socket.emit('login', { username: u, password: p });
 });
 
-function logout() {
+  // ---------- Login con Google ----------
+  const googleLoginBtn = document.getElementById('google-login-btn');
+  if (googleLoginBtn) {
+    googleLoginBtn.addEventListener('click', async () => {
+      try {
+        // Cargar Firebase Auth dinámicamente
+        const { getAuth, GoogleAuthProvider, signInWithPopup } = await import('firebase/auth');
+        const auth = getAuth();
+        const provider = new GoogleAuthProvider();
+        setAuthMsg('Conectando con Google...', false);
+        setAuthLoading(true);
+        const result = await signInWithPopup(auth, provider);
+        const user = result.user;
+        if (!user) throw new Error('No se pudo obtener el usuario de Google');
+        // Enviar la información al servidor para login/vinculación
+        const email = user.email || '';
+        const name = user.displayName || email.split('@')[0] || 'google_user';
+        const username = name.replace(/[^a-zA-Z0-9_]/g, '').slice(0, 16) || 'google_user';
+        socket.emit('googleLogin', {
+          email: email.toLowerCase(),
+          username: username,
+          googleUid: user.uid
+        });
+      } catch (e) {
+        console.error('[GOOGLE] Error:', e);
+        setAuthLoading(false);
+        if (e.code === 'auth/popup-closed-by-user') {
+          setAuthMsg('Inicio de sesión cancelado', true);
+        } else if (e.code === 'auth/unauthorized-domain') {
+          setAuthMsg('Error: dominio no autorizado. Agrega agariocash.com en Firebase Console > Authentication', true);
+        } else {
+          setAuthMsg('Error al conectar con Google: ' + (e.message || 'desconocido'), true);
+        }
+      }
+    });
+  }
+
+  // Resultado del login con Google
+  socket.on('googleLogin_result', (res) => {
+    setAuthLoading(false);
+    if (res && res.ok) {
+      currentUser = res.user.username;
+      isAdmin = !!(res.user && res.user.isAdmin);
+      window.isAdminUser = isAdmin;
+      setAuthMsg('Sesión iniciada con Google: ' + currentUser, false);
+      showLoggedIn();
+    } else {
+      setAuthMsg((res && res.error) || 'Error al iniciar con Google', true);
+    }
+  });
+
+  function logout() {
   currentUser = null;
   selectedRoom = null;
   selectedSubroom = null;
