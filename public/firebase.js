@@ -52,6 +52,10 @@ export function initFirebase() {
         fb.displayName = user.displayName;
         fb.ready = true;
         if (fb.onAuthChange) fb.onAuthChange(user);
+        // Si el usuario viene de un login con Google (redirect), notificar al juego
+        if (fb.onGoogleRedirect && user.providerData && user.providerData.some(p => p.providerId === 'google.com')) {
+          fb.onGoogleRedirect(user);
+        }
         resolve(user);
       } else {
         try {
@@ -70,6 +74,11 @@ export function initFirebase() {
       }
     });
   });
+}
+
+// Registrar callback para el resultado del login con Google (redirect)
+export function onGoogleAuthRedirect(cb) {
+  fb.onGoogleRedirect = cb;
 }
 
 // ---------- Leaderboard global ----------

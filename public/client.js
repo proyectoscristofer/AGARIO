@@ -339,6 +339,19 @@ let fbTrackFn = null;
 import('./firebase.js').then((mod) => {
   fbSaveScoreFn = mod.saveScore;
   fbTrackFn = mod.trackEvent;
+  // Manejar el resultado del login con Google vía redirect
+  mod.onGoogleAuthRedirect && mod.onGoogleAuthRedirect((user) => {
+    const email = user.email || '';
+    const name = user.displayName || email.split('@')[0] || 'google_user';
+    const username = name.replace(/[^a-zA-Z0-9_]/g, '').slice(0, 16) || 'google_user';
+    if (window.socket && window.socket.connected) {
+      window.socket.emit('googleLogin', {
+        email: email.toLowerCase(),
+        username: username,
+        googleUid: user.uid
+      });
+    }
+  });
   mod.initFirebase().then(() => {
     fbReady = true;
     if (fbTrackFn) fbTrackFn('game_start');
@@ -4078,26 +4091,37 @@ document.getElementById('auth-login-btn').addEventListener('click', () => {
     googleLoginBtn.addEventListener('click', async () => {
       try {
         // Cargar Firebase Auth dinámicamente
-        const { getAuth, GoogleAuthProvider, signInWithPopup } = await import('firebase/auth');
+          const { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect } = await import('firebase/auth');
         const auth = getAuth();
         const provider = new GoogleAuthProvider();
         setAuthMsg('Conectando con Google...', false);
         setAuthLoading(true);
-        const result = await signInWithPopup(auth, provider);
-        const user = result.user;
-        if (!user) throw new Error('No se pudo obtener el usuario de Google');
-        // Enviar la información al servidor para login/vinculación
-        const email = user.email || '';
-        const name = user.displayName || email.split('@')[0] || 'google_user';
-        const username = name.replace(/[^a-zA-Z0-9_]/g, '').slice(0, 16) || 'google_user';
-        socket.emit('googleLogin', {
-          email: email.toLowerCase(),
-          username: username,
-          googleUid: user.uid
-        });
-      } catch (e) {
-        console.error('[GOOGLE] Error:', e);
-        setAuthLoading(false);
+          // Intentar con popup; si falla, usar redirect (mejor para móvil)
+          let user = null;
+          try {
+            const result = await signInWithPopup(auth, provider);
+            user = result.user;
+          } catch (popupErr) {
+            if (popupErr.code === 'auth/popup-blocked' || popupErr.code === 'auth/popup-closed-by-user') {
+              // En móvil, el popup puede bloquearse: usar redirect
+              await signInWithRedirect(auth, provider);
+              return; // El redirect recarga la página
+            }
+            throw popupErr;
+          }
+          if (!user) throw new Error('No se pudo obtener el usuario de Google');
+          // Enviar la información al servidor para login/vinculación
+          const email = user.email || '';
+          const name = user.displayName || email.split('@')[0] || 'google_user';
+          const username = name.replace(/[^a-zA-Z0-9_]/g, '').slice(0, 16) || 'google_user';
+          socket.emit('googleLogin', {
+            email: email.toLowerCase(),
+            username: username,
+            googleUid: user.uid
+          });
+        } catch (e) {
+          console.error('[GOOGLE] Error:', e);
+          setAuthLoading(false);
         if (e.code === 'auth/popup-closed-by-user') {
           setAuthMsg('Inicio de sesión cancelado', true);
         } else if (e.code === 'auth/unauthorized-domain') {

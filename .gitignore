@@ -7,3 +7,6 @@ server.log
 server.err.log
 migrate-data.js
 users.json
+render-env.txt
+tunnel-error.log
+tunnel-output.log
