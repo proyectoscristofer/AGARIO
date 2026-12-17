@@ -1512,25 +1512,34 @@ class Game {
   // Explotar una célula grande al comer un virus
   explodeCell(cell) {
     const owner = cell.owner;
-    const count = Math.min(16, Math.floor(cell.mass / CONFIG.SPLIT_MASS));
-    const baseMass = cell.mass / count;
-    const idx = owner.cells.indexOf(cell);
-    if (idx !== -1) owner.cells.splice(idx, 1);
+      let count = Math.min(16, Math.floor(cell.mass / CONFIG.SPLIT_MASS));
+      // Límite de células: no crear más del máximo permitido
+      const maxNew = Math.max(0, CONFIG.MAX_CELLS - owner.cells.length);
+      count = Math.min(count, maxNew);
+      if (count < 2) {
+        // No se puede dividir: simplemente reducir la masa (la célula sigue)
+        cell.mass = Math.max(CONFIG.SPLIT_MASS / 2, cell.mass * 0.7);
+        cell.radius = massToRadius(cell.mass);
+        return;
+      }
+      const baseMass = cell.mass / count;
+      const idx = owner.cells.indexOf(cell);
+      if (idx !== -1) owner.cells.splice(idx, 1);
 
-    for (let i = 0; i < count; i++) {
-      const angle = (i / count) * Math.PI * 2;
-      const newCell = new Cell(
-        owner,
-        cell.x + Math.cos(angle) * cell.radius,
-        cell.y + Math.sin(angle) * cell.radius,
-        baseMass
-      );
-      newCell.vx = Math.cos(angle) * CONFIG.SPLIT_SPEED;
-      newCell.vy = Math.sin(angle) * CONFIG.SPLIT_SPEED;
-      newCell.splitTime = Date.now();
-      owner.cells.push(newCell);
+      for (let i = 0; i < count; i++) {
+        const angle = (i / count) * Math.PI * 2;
+        const newCell = new Cell(
+          owner,
+          cell.x + Math.cos(angle) * cell.radius,
+          cell.y + Math.sin(angle) * cell.radius,
+          baseMass
+        );
+        newCell.vx = Math.cos(angle) * CONFIG.SPLIT_SPEED;
+        newCell.vy = Math.sin(angle) * CONFIG.SPLIT_SPEED;
+        newCell.splitTime = Date.now();
+        owner.cells.push(newCell);
+      }
     }
-  }
 
   // ---------- Centinelas ----------
   // Crear un centinela para un jugador (busca power-ups y los lleva)
@@ -1895,27 +1904,30 @@ class Game {
   splitCellByProjectile(cell, parts = 2) {
     const owner = cell.owner;
     if (cell.mass < CONFIG.PROJECTILE_SPLIT_MASS) return; // demasiado pequeña
+      // Límite de células: no dividir si ya está al máximo (evita acumulación)
+      if (owner.cells.length >= CONFIG.MAX_CELLS) return;
 
-    const newMass = cell.mass / parts;
-    cell.mass = newMass;
-    cell.radius = massToRadius(newMass);
+      const newMass = cell.mass / parts;
+      cell.mass = newMass;
+      cell.radius = massToRadius(newMass);
 
-    // Direcciones uniformes alrededor de la célula
-    for (let i = 1; i < parts; i++) {
-      const angle = (i / parts) * Math.PI * 2 + Math.random() * 0.3;
-      const newCell = new Cell(
-        owner,
-        cell.x + Math.cos(angle) * cell.radius,
-        cell.y + Math.sin(angle) * cell.radius,
-        newMass
-      );
-      newCell.vx = Math.cos(angle) * CONFIG.SPLIT_SPEED;
-      newCell.vy = Math.sin(angle) * CONFIG.SPLIT_SPEED;
-      newCell.splitTime = Date.now();
-      owner.cells.push(newCell);
+      // Direcciones uniformes alrededor de la célula
+      for (let i = 1; i < parts; i++) {
+        if (owner.cells.length >= CONFIG.MAX_CELLS) break;
+        const angle = (i / parts) * Math.PI * 2 + Math.random() * 0.3;
+        const newCell = new Cell(
+          owner,
+          cell.x + Math.cos(angle) * cell.radius,
+          cell.y + Math.sin(angle) * cell.radius,
+          newMass
+        );
+        newCell.vx = Math.cos(angle) * CONFIG.SPLIT_SPEED;
+        newCell.vy = Math.sin(angle) * CONFIG.SPLIT_SPEED;
+        newCell.splitTime = Date.now();
+        owner.cells.push(newCell);
+      }
+      cell.splitTime = Date.now();
     }
-    cell.splitTime = Date.now();
-  }
 
   // ---------- Fusión ----------
   handleMerging(now) {
