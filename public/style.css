@@ -904,7 +904,30 @@ body {
     cursor: pointer;
     transition: transform 0.15s, background 0.15s, border-color 0.15s, box-shadow 0.15s;
     letter-spacing: 0.5px;
-  }
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    /* Botón PVP: estilo destacado */
+    #pvp-enter-btn {
+      border-color: rgba(255, 107, 107, 0.6);
+      background: linear-gradient(135deg, rgba(255, 107, 107, 0.25), rgba(255, 107, 107, 0.08));
+      box-shadow: 0 4px 15px rgba(255, 107, 107, 0.15);
+    }
+
+    #pvp-enter-btn:hover {
+      background: linear-gradient(135deg, rgba(255, 107, 107, 0.4), rgba(255, 107, 107, 0.15));
+      border-color: #ff6b6b;
+      box-shadow: 0 4px 25px rgba(255, 107, 107, 0.3);
+    }
+
+    #pvp-enter-btn .btn-icon {
+      width: 20px;
+      height: 20px;
+      color: #ff6b6b;
+    }
 
   .room-btn:hover {
   transform: scale(1.03);
