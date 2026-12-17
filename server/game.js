@@ -497,8 +497,10 @@ class Game {
                                       startTime: 0,        // timestamp de inicio de la partida
                                       ended: false,        // true cuando la partida terminó
                                       endTime: 0,          // timestamp del fin
-                                      deadPlayers: new Set() // usernames que murieron en esta partida
-                                    };
+                                                                          deadPlayers: new Set(), // usernames que murieron en esta partida
+                                                                          exitedPlayers: new Set(), // usernames que salieron voluntariamente (no pueden volver)
+                                                                          respawned: new Set() // usernames que ya reaparecieron (máx 1 vez)
+                                                                        };
 
                                     // ---------- Lobby ----------
                                     // Ventana de 3 minutos para que los jugadores entren.
@@ -537,7 +539,9 @@ class Game {
         this.match.startTime = now;
         this.match.endTime = 0;
         this.match.deadPlayers = new Set();
-      }
+              this.match.exitedPlayers = new Set();
+              this.match.respawned = new Set();
+            }
 
       // Terminar la partida actual (se llama cuando solo queda un jugador
       // o cuando se acaba el tiempo). La sala se vuelve a abrir.
@@ -570,11 +574,26 @@ class Game {
         // (los que se desconectaron y quieren reanudar).
         if (this.lobby.closed || this.match.active) {
           if (!username) return false; // invitados no pueden entrar
-          // Permitir solo si el jugador ya estaba en la partida (no murió)
-          return !this.match.deadPlayers.has(username) && this.wasInMatch(username);
-        }
-        return true;
-      }
+                        // Si salió voluntariamente por una puerta, NO puede volver
+                        // a entrar hasta que termine la ronda.
+                        if (this.match.exitedPlayers.has(username)) {
+                          return false;
+                        }
+                        // Si el jugador murió, permitirle volver a entrar (reaparecer con masa inicial),
+                        // solo si NO ha reaparecido ya en esta partida (máximo 1 vez).
+                        if (this.match.deadPlayers.has(username)) {
+                          if (this.match.respawned.has(username)) {
+                            return false; // ya reapareció: no puede volver
+                          }
+                          this.match.deadPlayers.delete(username);
+                          this.match.respawned.add(username); // registrar reaparición
+                          return true;
+                        }
+                        // Si no murió, permitir solo a los que ya estaban en la partida
+                        return this.wasInMatch(username);
+                      }
+                      return true;
+                    }
 
       // ¿El jugador ya estaba en la partida actual?
       wasInMatch(username) {
@@ -604,6 +623,18 @@ class Game {
       markPlayerDead(username) {
         if (username) this.match.deadPlayers.add(username);
       }
+
+            // ¿El jugador ya reapareció en esta partida?
+            hasRespawned(username) {
+              if (!username) return false;
+              return this.match && this.match.respawned && this.match.respawned.has(username);
+            }
+
+            // ¿El jugador salió voluntariamente por una puerta en esta partida?
+            hasExited(username) {
+              if (!username) return false;
+              return this.match && this.match.exitedPlayers && this.match.exitedPlayers.has(username);
+            }
 
       // Registrar que un jugador salió de la sala (cooldown de 2 min para volver)
       markPlayerLeft(username) {
@@ -1037,22 +1068,30 @@ class Game {
                   }
                 }
 
-                // Detectar jugadores que tocan una puerta → salen de la partida
-                for (const player of this.players.values()) {
-                  if (player.isBot) continue;
-                  for (const cell of player.cells) {
-                    for (const door of ex.doors) {
-                      const dx = cell.x - door.x;
-                      const dy = cell.y - door.y;
-                      if (Math.sqrt(dx * dx + dy * dy) < cell.radius + door.r) {
-                        // El jugador sale con el dinero recolectado
-                        this.exitPlayer(player, door);
-                        break;
-                      }
-                    }
-                    if (player.cells.length === 0) break;
-                  }
-                }
+                // Detectar jugadores que tocan una puerta → pedir confirmación
+                                // antes de salir de la partida.
+                                for (const player of this.players.values()) {
+                                  if (player.isBot) continue;
+                                  // Si ya está esperando confirmación, ignorar el contacto repetido
+                                  if (player.pendingExit) continue;
+                                  for (const cell of player.cells) {
+                                    for (const door of ex.doors) {
+                                      const dx = cell.x - door.x;
+                                      const dy = cell.y - door.y;
+                                      if (Math.sqrt(dx * dx + dy * dy) < cell.radius + door.r) {
+                                        // No salir aún: marcar esperando confirmación.
+                                        // El dinero que ganaría = entrada + lo recolectado.
+                                        player.pendingExit = {
+                                          money: (player.entryFee || 0) + (player.moneyEarned || 0),
+                                          doorId: door.id
+                                        };
+                                        player.exitPrompted = false; // para emitir el prompt una vez
+                                        break;
+                                      }
+                                    }
+                                    if (player.cells.length === 0) break;
+                                  }
+                                }
 
                                 // Si solo queda un jugador vivo (humano o bot), se acaba la partida:
                                 // ese jugador gana (sale con todo el dinero recolectado).
@@ -1094,11 +1133,32 @@ class Game {
                                 }
                                                               // Marcar como muerto en la partida (no puede volver a entrar)
                                                               if (!player.isBot) this.markPlayerDead(player.username);
-                                                              // El dinero recolectado se acredita en el handler de socket (index.js)
-                                                              // porque requiere acceso a Firestore.
-                                                            }
+                                                                                                                            // Si salió voluntariamente por una puerta, NO puede volver a entrar
+                                                                                                                            // hasta que termine la ronda (a diferencia de morir, que permite 1 reaparición).
+                                                                                                                            if (!player.isBot && door && player.username) {
+                                                                                                                              this.match.exitedPlayers.add(player.username);
+                                                                                                                            }
+                                                                                                                            // El dinero recolectado se acredita en el handler de socket (index.js)
+                                                                                                                            // porque requiere acceso a Firestore.
+                                                                                                                          }
 
-              // ---------- Movimiento ----------
+                                                                                            // Confirmar la salida por puerta (el jugador aceptó salir)
+                                                                                            confirmExit(player) {
+                                                                                              if (!player || !player.pendingExit) return;
+                                                                                              // Buscar la puerta por id
+                                                                                              const door = this.exits.doors.find((d) => d.id === player.pendingExit.doorId) || null;
+                                                                                              player.pendingExit = null;
+                                                                                              this.exitPlayer(player, door);
+                                                                                            }
+
+                                                                                            // Cancelar la salida por puerta (el jugador rechazó salir)
+                                                                                            cancelExit(player) {
+                                                                                              if (!player) return;
+                                                                                              player.pendingExit = null;
+                                                                                              player.exitPrompted = false;
+                                                                                            }
+
+                                                                            // ---------- Movimiento ----------
               movePlayer(player, now) {
                 if (player.cells.length === 0) return;
 
@@ -2122,11 +2182,17 @@ class Game {
       const now = Date.now();
       for (const [id, player] of this.players) {
         if (!player.alive && now - player.deathTime > CONFIG.BOT_RESPAWN_MS) {
-          // En PVP no hay bots; los jugadores muertos se eliminan
-          this.players.delete(id);
+            if (player.isBot) {
+              // Los bots reaparecen (conservan nombre y parámetros aprendidos)
+              this.respawnBot(player, now);
+            } else {
+              // Los jugadores humanos muertos se eliminan (pueden volver a
+              // entrar vía canJoin si no han reaparecido ya)
+              this.players.delete(id);
+            }
+          }
         }
       }
-    }
 
   // Reaparecer un bot muerto (conserva sus parámetros aprendidos)
   respawnBot(bot, now) {
