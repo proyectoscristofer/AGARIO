@@ -623,12 +623,18 @@ body {
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
   padding: 20px;
+  /* Permitir desplazamiento cuando el contenido es más alto que la pantalla */
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 .settings-modal-box {
   width: min(420px, 94vw);
   max-height: 96vh;
-  overflow: hidden;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  /* margin auto en flexbox: centra y permite que el scroll llegue al tope */
+  margin: auto;
   display: flex;
   flex-direction: column;
   gap: 8px;
