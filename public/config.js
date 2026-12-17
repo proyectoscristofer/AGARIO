@@ -1,5 +1,5 @@
 // Configuración del cliente
 // SERVER_URL: URL del backend (servidor Node.js con Socket.io).
 // En desarrollo local: http://localhost:3000
-// En producción: la URL del servidor desplegado en Render.
-window.SERVER_URL = 'https://efforts-gospel-amend-briefing.trycloudflare.com';
+// En producción: la URL del servidor desplegado en el VPS.
+window.SERVER_URL = 'https://ws.agariocash.com';
