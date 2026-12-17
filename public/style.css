@@ -1,4 +1,4 @@
-* {
+﻿* {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
@@ -15,7 +15,7 @@ body {
   display: block;
   width: 100vw;
   height: 100vh;
-  height: 100dvh; /* iPhone Safari: altura dinámica sin la barra del navegador */
+  height: 100dvh; /* iPhone Safari: altura dinÃ¡mica sin la barra del navegador */
   cursor: crosshair;
   touch-action: none;
 }
@@ -24,7 +24,7 @@ body {
   display: none !important;
 }
 
-/* ---------- Menú ---------- */
+/* ---------- MenÃº ---------- */
 #menu {
   position: fixed;
   inset: 0;
@@ -44,8 +44,8 @@ body {
   gap: 8px;
 }
 
-/* Centrar el contenido del menú con margin auto (funciona con overflow:
-   si el contenido es más alto que la pantalla, se puede hacer scroll) */
+/* Centrar el contenido del menÃº con margin auto (funciona con overflow:
+   si el contenido es mÃ¡s alto que la pantalla, se puede hacer scroll) */
 #menu .logo,
 #menu .tagline,
 #menu .menu-grid {
@@ -58,7 +58,7 @@ body {
   margin-bottom: 0;
 }
 
-/* ---------- Menú moderno estilo videojuego ---------- */
+/* ---------- MenÃº moderno estilo videojuego ---------- */
 .menu-grid {
   display: flex;
   flex-direction: column;
@@ -69,7 +69,7 @@ body {
   max-width: 720px;
 }
 
-/* Panel de características (debajo del login) */
+/* Panel de caracterÃ­sticas (debajo del login) */
 .menu-hero {
   width: 100%;
   max-width: 560px;
@@ -143,7 +143,7 @@ body {
   width: min(400px, 92vw);
 }
 
-/* Responsive: en pantallas pequeñas el hero se compacta */
+/* Responsive: en pantallas pequeÃ±as el hero se compacta */
 @media (max-width: 900px) {
   .menu-hero {
     max-width: 100%;
@@ -183,7 +183,7 @@ body {
   }
 }
 
-/* Móvil: logo fijo arriba, login centrado, hero compacto debajo */
+/* MÃ³vil: logo fijo arriba, login centrado, hero compacto debajo */
 @media (max-width: 600px) {
   .menu-side {
     width: min(400px, 94vw);
@@ -210,7 +210,7 @@ body {
       font-size: 22px;
     }
 
-    /* Slogan debajo de la barra superior (fijo también) */
+    /* Slogan debajo de la barra superior (fijo tambiÃ©n) */
     #menu .tagline {
       position: fixed;
       top: 52px;
@@ -252,7 +252,7 @@ body {
   }
 }
 
-/* Fondo animado del menú (células flotantes) */
+/* Fondo animado del menÃº (cÃ©lulas flotantes) */
 #menu-bg {
   position: fixed;
   inset: 0;
@@ -262,7 +262,7 @@ body {
   pointer-events: none;
 }
 
-/* Barra superior: logo a la izquierda, cuenta/saldo/configuración a la derecha */
+/* Barra superior: logo a la izquierda, cuenta/saldo/configuraciÃ³n a la derecha */
 .topbar {
   position: fixed;
   top: 0;
@@ -293,7 +293,7 @@ body {
   pointer-events: auto;
 }
 
-/* Responsivo: en pantallas pequeñas los botones se envuelven y se compactan */
+/* Responsivo: en pantallas pequeÃ±as los botones se envuelven y se compactan */
 @media (max-width: 768px) {
   .topbar {
     top: 0;
@@ -315,7 +315,7 @@ body {
       justify-content: end;
       align-items: center;
     }
-    /* Orden lógico en móvil: usuario, saldo, botones, config */
+    /* Orden lÃ³gico en mÃ³vil: usuario, saldo, botones, config */
     #top-user { order: 1; }
     #top-balance { order: 2; }
     #recharge-top-btn { order: 3; }
@@ -427,7 +427,7 @@ body {
   letter-spacing: 0.5px;
 }
 
-/* Saldo de la cuenta junto al botón de recarga */
+/* Saldo de la cuenta junto al botÃ³n de recarga */
 #top-balance {
   display: flex;
   align-items: center;
@@ -458,7 +458,7 @@ body {
   font-weight: 800;
 }
 
-/* Animación: número del saldo volando hacia la sala seleccionada */
+/* AnimaciÃ³n: nÃºmero del saldo volando hacia la sala seleccionada */
 .balance-fly {
   position: fixed;
   z-index: 100;
@@ -520,7 +520,7 @@ body {
   box-shadow: 0 4px 20px rgba(81, 207, 102, 0.4);
 }
 
-/* Botón de cerrar sesión en la barra superior */
+/* BotÃ³n de cerrar sesiÃ³n en la barra superior */
 #top-logout-btn {
   display: flex;
   align-items: center;
@@ -549,7 +549,7 @@ body {
   box-shadow: 0 4px 20px rgba(255, 107, 107, 0.4);
 }
 
-/* Botón de administrar recargas en la barra superior (solo admin) */
+/* BotÃ³n de administrar recargas en la barra superior (solo admin) */
 #top-recharge-admin-btn {
   display: flex;
   align-items: center;
@@ -578,7 +578,7 @@ body {
   box-shadow: 0 4px 20px rgba(255, 212, 59, 0.4);
 }
 
-/* Modal de configuración (abre con el engranaje) */
+/* Modal de configuraciÃ³n (abre con el engranaje) */
 #settings-modal {
   position: fixed;
   inset: 0;
@@ -592,7 +592,7 @@ body {
   padding: 20px;
 }
 
-/* Modal de edición de botón individual (flotante) */
+/* Modal de ediciÃ³n de botÃ³n individual (flotante) */
 #btn-edit-modal {
   position: fixed;
   inset: 0;
@@ -634,7 +634,7 @@ body {
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 0 60px rgba(77, 171, 247, 0.08);
 }
 
-/* Modal compacto en móvil (portrait) */
+/* Modal compacto en mÃ³vil (portrait) */
 @media (max-width: 480px) {
   .settings-modal-box {
     padding: 12px 14px;
@@ -699,7 +699,7 @@ body {
   border: 1px solid rgba(255, 255, 255, 0.12);
 }
 
-/* Modal de configuración ancho: dos columnas para aprovechar el espacio */
+/* Modal de configuraciÃ³n ancho: dos columnas para aprovechar el espacio */
 .settings-wide {
   width: min(680px, 94vw);
 }
@@ -718,7 +718,7 @@ body {
   gap: 8px;
 }
 
-/* En móvil las columnas se apilan */
+/* En mÃ³vil las columnas se apilan */
 @media (max-width: 600px) {
   .recharge-bs-cols {
     grid-template-columns: 1fr;
@@ -741,7 +741,7 @@ body {
   flex: 1;
 }
 
-/* Herramienta de edición de botones */
+/* Herramienta de ediciÃ³n de botones */
 .btn-editor {
   display: flex;
   flex-direction: column;
@@ -798,7 +798,7 @@ body {
   min-height: 16px;
 }
 
-/* En móvil las columnas se mantienen en horizontal y se compactan */
+/* En mÃ³vil las columnas se mantienen en horizontal y se compactan */
 @media (max-width: 600px) {
   .settings-cols {
     grid-template-columns: 1fr 1fr;
@@ -843,7 +843,7 @@ body {
   }
 }
 
-/* Botones de subcategorías de configuración */
+/* Botones de subcategorÃ­as de configuraciÃ³n */
 .settings-subcats {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -874,12 +874,12 @@ body {
   box-shadow: 0 4px 15px rgba(64, 204, 221, 0.2);
 }
 
-/* Paneles de subcategorías */
+/* Paneles de subcategorÃ­as */
 .subcat-panel {
   width: 100%;
 }
 
-/* En móvil los botones de subcategorías se compactan */
+/* En mÃ³vil los botones de subcategorÃ­as se compactan */
 @media (max-width: 600px) {
   .settings-subcats {
     grid-template-columns: repeat(2, 1fr);
@@ -891,7 +891,7 @@ body {
   }
 }
 
-  /* Botones de selección de sala */
+  /* Botones de selecciÃ³n de sala */
   .room-btn {
     width: 100%;
     padding: 14px 16px;
@@ -1002,7 +1002,7 @@ body {
   box-shadow: 0 4px 20px rgba(255, 212, 59, 0.25);
 }
 
-/* Área de recarga de saldo (Bs. por pago móvil) */
+/* Ãrea de recarga de saldo (Bs. por pago mÃ³vil) */
 .recharge-section-title {
   margin-top: 8px;
   padding-top: 14px;
@@ -1058,14 +1058,14 @@ body {
   box-shadow: 0 0 15px rgba(255, 212, 59, 0.25);
 }
 
-/* Métodos de pago cripto (Paykassa) */
+/* MÃ©todos de pago cripto (Paykassa) */
 .crypto-methods {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 8px;
 }
 
-/* Selección del tipo de recarga: Bs o USDT */
+/* SelecciÃ³n del tipo de recarga: Bs o USDT */
 .recharge-type-select {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -1198,7 +1198,7 @@ body {
   display: none;
 }
 
-/* Variante de advertencia (bajón de FPS) */
+/* Variante de advertencia (bajÃ³n de FPS) */
 #toast.toast-warn {
   background: linear-gradient(135deg, rgba(255, 212, 59, 0.95), rgba(255, 193, 7, 0.9));
   color: #1a1a1a;
@@ -1315,7 +1315,7 @@ body {
   color: #ff6b6b;
 }
 
-/* Sub-salas (BOLÍVARES: 10/50/500 BS, DÓLARES: 1$/5$) */
+/* Sub-salas (BOLÃVARES: 10/50/500 BS, DÃ“LARES: 1$/5$) */
 .subroom-select {
   display: flex;
   flex-direction: column;
@@ -1333,7 +1333,7 @@ body {
   border-color: rgba(255, 255, 255, 0.6);
 }
 
-/* Temporizador de la sala: aparece si la ronda ya empezó */
+/* Temporizador de la sala: aparece si la ronda ya empezÃ³ */
 .room-timer {
   display: block;
   margin-top: 6px;
@@ -1449,7 +1449,7 @@ body {
   font-weight: 500;
 }
 
-/* Grid del menú: login + características apilados */
+/* Grid del menÃº: login + caracterÃ­sticas apilados */
 .menu-grid {
   display: flex;
   flex-direction: column;
@@ -1538,7 +1538,7 @@ body {
   border: 1px solid rgba(255, 255, 255, 0.1);
 }
 
-  /* Sección PVP: agrupa las salas de juego */
+  /* SecciÃ³n PVP: agrupa las salas de juego */
   #pvp-section {
     display: flex;
     flex-direction: column;
@@ -1644,7 +1644,7 @@ body {
     line-height: 1.5;
   }
 
-/* ---------- Joystick virtual (móvil) ---------- */
+/* ---------- Joystick virtual (mÃ³vil) ---------- */
 #joystick-base {
   position: fixed;
   width: 130px;
@@ -1672,7 +1672,7 @@ body {
 }
 
 /* ---------- Inspector en tiempo real ---------- */
-/* Contenedor superior izquierdo: FPS + botón inspector */
+/* Contenedor superior izquierdo: FPS + botÃ³n inspector */
 #top-left {
   position: absolute;
   top: 20px;
@@ -1772,7 +1772,7 @@ body {
   transform: scale(1.08);
 }
 
-/* Botón de pantalla completa (iPhone) */
+/* BotÃ³n de pantalla completa (iPhone) */
 #fullscreen-btn {
   position: absolute;
   top: 68px;
@@ -1869,7 +1869,7 @@ body {
   word-break: break-word;
 }
 
-/* ---------- Overlay: girar dispositivo (móvil) ---------- */
+/* ---------- Overlay: girar dispositivo (mÃ³vil) ---------- */
 #rotate-overlay {
   position: fixed;
   inset: 0;
@@ -1991,7 +1991,7 @@ body {
   font-size: 14px;
 }
 
-/* Compacto en móvil */
+/* Compacto en mÃ³vil */
 @media (max-width: 480px) {
   .tips-box {
     padding: 14px 16px;
@@ -2017,7 +2017,7 @@ body {
   }
 }
 
-/* ---------- Toggle de música ---------- */
+/* ---------- Toggle de mÃºsica ---------- */
 .sound-toggle {
   display: flex;
   align-items: center;
@@ -2042,7 +2042,7 @@ body {
   cursor: pointer;
 }
 
-/* Selección de modo de juego */
+/* SelecciÃ³n de modo de juego */
 .mode-row {
   display: flex;
   gap: 10px;
@@ -2086,11 +2086,12 @@ body {
   background: rgba(255, 255, 255, 0.08);
 }
 
-/* Registro / inicio de sesión */
+/* Registro / inicio de sesiÃ³n */
 #auth-box {
   width: min(320px, 92vw);
   padding: 22px 24px;
   align-items: center;
+  overflow: visible;
 }
 
 #auth-box input {
@@ -2163,7 +2164,7 @@ body {
   filter: brightness(1.1);
 }
 
-/* Botón activo en el modo registro/login */
+/* BotÃ³n activo en el modo registro/login */
 .auth-btns button.active-mode {
   outline: 2px solid rgba(255, 255, 255, 0.6);
   outline-offset: 2px;
@@ -2177,7 +2178,7 @@ body {
   font-weight: 600;
 }
 
-/* Barra de carga al iniciar sesión / registrarse */
+/* Barra de carga al iniciar sesiÃ³n / registrarse */
 #auth-loading {
   margin-top: 12px;
   text-align: center;
@@ -2254,13 +2255,13 @@ body {
   z-index: 5;
 }
 
-/* ---------- Modo edición del HUD ---------- */
+/* ---------- Modo ediciÃ³n del HUD ---------- */
 body.hud-editing #hud {
   pointer-events: auto;
   background: rgba(0, 0, 0, 0.3);
 }
 
-/* Fondo de mapa vacío en modo configuración */
+/* Fondo de mapa vacÃ­o en modo configuraciÃ³n */
 body.hud-editing #game-canvas {
   background: #0d1520;
 }
@@ -2291,7 +2292,7 @@ body.hud-editing .hud-editable:hover {
   background: rgba(64, 204, 221, 0.1);
 }
 
-/* Botón de guardar configuración del HUD */
+/* BotÃ³n de guardar configuraciÃ³n del HUD */
 #hud-save-btn {
   position: absolute;
   top: 116px;
@@ -2544,7 +2545,7 @@ body.hud-editing .hud-editable:hover {
   transform: scale(0.92);
 }
 
-/* ---------- Botón de división (móvil) ---------- */
+/* ---------- BotÃ³n de divisiÃ³n (mÃ³vil) ---------- */
 #split-btn {
   position: absolute;
   bottom: 280px;
@@ -2554,7 +2555,7 @@ body.hud-editing .hud-editable:hover {
   border-radius: 50%;
   background: radial-gradient(circle at 35% 35%, #74c0fc, #1971c2);
   border: 3px solid rgba(255, 255, 255, 0.6);
-  display: none; /* solo visible en dispositivos táctiles */
+  display: none; /* solo visible en dispositivos tÃ¡ctiles */
   align-items: center;
   justify-content: center;
   cursor: pointer;
@@ -2565,7 +2566,7 @@ body.hud-editing .hud-editable:hover {
   -webkit-tap-highlight-color: transparent;
 }
 
-/* Mostrar el botón de división solo en pantallas táctiles (móvil/tablet) */
+/* Mostrar el botÃ³n de divisiÃ³n solo en pantallas tÃ¡ctiles (mÃ³vil/tablet) */
 @media (hover: none) and (pointer: coarse) {
   #split-btn {
     display: flex;
@@ -2585,7 +2586,7 @@ body.hud-editing .hud-editable:hover {
   line-height: 1;
 }
 
-/* ---------- Botón de turbo ---------- */
+/* ---------- BotÃ³n de turbo ---------- */
 #turbo-btn {
   position: absolute;
   bottom: 200px;
@@ -2645,7 +2646,7 @@ body.hud-editing .hud-editable:hover {
   to { transform: scale(1.12); }
 }
 
-/* ---------- Botón del poder divisor ---------- */
+/* ---------- BotÃ³n del poder divisor ---------- */
 #splitter-btn {
   position: absolute;
   bottom: 120px;
@@ -2686,7 +2687,7 @@ body.hud-editing .hud-editable:hover {
   line-height: 1;
 }
 
-/* ---------- Botón de la telaraña ---------- */
+/* ---------- BotÃ³n de la telaraÃ±a ---------- */
 #web-btn {
   position: absolute;
   bottom: 120px;
@@ -2742,7 +2743,7 @@ body.hud-editing .hud-editable:hover {
   white-space: nowrap;
 }
 
-/* ---------- Botón del centinela ---------- */
+/* ---------- BotÃ³n del centinela ---------- */
 #sentinel-btn {
   position: absolute;
   bottom: 120px;
@@ -2808,7 +2809,7 @@ body.hud-editing .hud-editable:hover {
 }
 
 /* Icono de la pasiva: misil teledirigido (aparece con 5+ misiles).
-   Se muestra FUERA del botón principal, arriba a la derecha. */
+   Se muestra FUERA del botÃ³n principal, arriba a la derecha. */
 #guided-icon {
   position: absolute;
   top: -26px;
@@ -2838,7 +2839,7 @@ body.hud-editing .hud-editable:hover {
   to { transform: scale(1.12); }
 }
 
-/* ---------- Indicador de enfriamiento de fusión ---------- */
+/* ---------- Indicador de enfriamiento de fusiÃ³n ---------- */
 #merge-cooldown {
   position: absolute;
   bottom: 30px;
@@ -2874,6 +2875,7 @@ body.hud-editing .hud-editable:hover {
   z-index: 8;
   color: #fff;
   gap: 16px;
+  padding: 20px;
 }
 
 #death-screen h2 {
@@ -2896,7 +2898,40 @@ body.hud-editing .hud-editable:hover {
   cursor: pointer;
 }
 
-/* ---------- Desconexión (reanudar partida) ---------- */
+/* Death screen responsivo en móvil */
+@media (max-width: 480px) {
+  #death-screen {
+    gap: 10px;
+    padding: 16px;
+  }
+
+  #death-screen h2 {
+    font-size: 26px;
+  }
+
+  #death-screen p {
+    font-size: 15px;
+  }
+
+  #respawn-btn {
+    padding: 10px 24px;
+    font-size: 15px;
+    border-radius: 10px;
+    width: min(240px, 80vw);
+  }
+
+  #death-menu-btn {
+    width: min(240px, 80vw);
+    padding: 10px;
+    font-size: 13px;
+  }
+
+  #respawn-cost {
+    font-size: 12px;
+  }
+}
+
+/* ---------- DesconexiÃ³n (reanudar partida) ---------- */
 #disconnect-screen {
   position: fixed;
   inset: 0;
@@ -2908,6 +2943,7 @@ body.hud-editing .hud-editable:hover {
   z-index: 60;
   color: #fff;
   gap: 16px;
+  padding: 20px;
 }
 
 #disconnect-screen h2 {
@@ -2936,6 +2972,29 @@ body.hud-editing .hud-editable:hover {
   transform: scale(1.05);
 }
 
+/* Disconnect screen responsivo en móvil */
+@media (max-width: 480px) {
+  #disconnect-screen {
+    gap: 10px;
+    padding: 16px;
+    text-align: center;
+  }
+
+  #disconnect-screen h2 {
+    font-size: 24px;
+  }
+
+  #disconnect-screen p {
+    font-size: 14px;
+  }
+
+  #resume-btn {
+    padding: 12px 28px;
+    font-size: 16px;
+    width: min(260px, 80vw);
+  }
+}
+
 /* ---------- Responsive ---------- */
 /* Pantallas medianas (tablets) */
 @media (max-width: 768px) {
@@ -2949,7 +3008,7 @@ body.hud-editing .hud-editable:hover {
     gap: 14px;
       }
 
-  /* HUD: reducir tamaños y reposicionar */
+  /* HUD: reducir tamaÃ±os y reposicionar */
   #score {
     font-size: 22px;
     top: 12px;
@@ -2963,7 +3022,7 @@ body.hud-editing .hud-editable:hover {
     padding: 10px 12px;
   }
 
-  /* Leaderboard compacto en móvil: filas más pequeñas */
+  /* Leaderboard compacto en mÃ³vil: filas mÃ¡s pequeÃ±as */
   #leaderboard .lb-rank {
     width: 20px;
     height: 20px;
@@ -3047,7 +3106,7 @@ body.hud-editing .hud-editable:hover {
   }
 }
 
-/* Pantallas pequeñas (móviles) */
+/* Pantallas pequeÃ±as (mÃ³viles) */
 @media (max-width: 480px) {
   .logo {
     font-size: 30px;
@@ -3110,7 +3169,7 @@ body.hud-editing .hud-editable:hover {
     font-size: 13px;
   }
 
-  /* HUD móvil */
+  /* HUD mÃ³vil */
   #score {
     font-size: 15px;
     padding: 4px 14px;
@@ -3238,7 +3297,7 @@ body.hud-editing .hud-editable:hover {
     bottom: 10px;
   }
 
-  /* Joystick más pequeño en móvil */
+  /* Joystick mÃ¡s pequeÃ±o en mÃ³vil */
   #joystick-base {
     width: 100px;
     height: 100px;
@@ -3410,7 +3469,7 @@ body.hud-editing .hud-editable:hover {
   }
 }
 
-/* Landscape en móvil: menú compacto para que nada se corte en horizontal */
+/* Landscape en mÃ³vil: menÃº compacto para que nada se corte en horizontal */
 @media (orientation: landscape) and (max-height: 500px) {
   #menu {
     padding: 4px 10px;
@@ -3569,7 +3628,7 @@ body.hud-editing .hud-editable:hover {
     padding: 8px 14px;
     gap: 5px;
     border-radius: 12px;
-    width: min(560px, 94vw); /* más ancho en landscape */
+    width: min(560px, 94vw); /* mÃ¡s ancho en landscape */
   }
 
   .settings-section {
@@ -3600,50 +3659,23 @@ body.hud-editing .hud-editable:hover {
   }
 }
 
-  /* ---------- Fondo de imagen para los botones del menú ---------- */
-  #menu .room-btn,
-  #menu .auth-btns button,
-  #menu #play-btn,
-  #menu .back-btn,
-  #menu #pvp-enter-btn,
-  #menu #auth-settings-btn {
-    background-image: url('button-bg.png') !important;
-    background-size: 100% 100% !important;
-    background-repeat: no-repeat !important;
-    background-position: center !important;
-    background-color: transparent !important;
-    border: none !important;
-    color: #fff;
-    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
-  }
+  /* Limitar el ancho de los botones del menÃº y centrarlos */
+    #menu .room-btn,
+    #menu #play-btn,
+    #menu #pvp-enter-btn,
+    #menu #auth-settings-btn {
+      width: auto;
+      min-width: 220px;
+      max-width: 100%;
+      margin-left: auto;
+      margin-right: auto;
+    }
 
-  #menu .room-btn:hover,
-  #menu .auth-btns button:hover,
-  #menu #play-btn:hover,
-  #menu .back-btn:hover,
-  #menu #pvp-enter-btn:hover,
-  #menu #auth-settings-btn:hover {
-    filter: brightness(1.15);
-    transform: scale(1.03);
-  }
+    #menu .auth-btns button {
+      min-width: 0;
+    }
 
-  /* Limitar el ancho de los botones del menú y centrarlos */
-  #menu .room-btn,
-  #menu #play-btn,
-  #menu #pvp-enter-btn,
-  #menu #auth-settings-btn {
-    width: auto;
-    min-width: 220px;
-    max-width: 100%;
-    margin-left: auto;
-    margin-right: auto;
-  }
-
-  #menu .auth-btns button {
-    min-width: 0;
-  }
-
-  /* Icono de lápiz en la esquina superior de cada botón (modo editor) */
+  /* Icono de lÃ¡piz en la esquina superior de cada botÃ³n (modo editor) */
   .btn-edit-overlay {
     position: absolute;
     top: -8px;
@@ -3667,7 +3699,7 @@ body.hud-editing .hud-editable:hover {
     transform: scale(1.15);
   }
 
-    /* Icono de arrastre (mover botón) */
+    /* Icono de arrastre (mover botÃ³n) */
     .btn-edit-drag {
       position: absolute;
       top: -8px;
@@ -3696,7 +3728,7 @@ body.hud-editing .hud-editable:hover {
       transform: scale(1.15);
     }
 
-    /* Cuadrícula de fondo para arrastrar con precisión */
+    /* CuadrÃ­cula de fondo para arrastrar con precisiÃ³n */
     #btn-editor-grid {
       position: fixed;
       inset: 0;
@@ -3708,7 +3740,7 @@ body.hud-editing .hud-editable:hover {
       background-size: 10px 10px;
     }
 
-    /* Placeholder que indica dónde se insertará el botón arrastrado */
+    /* Placeholder que indica dÃ³nde se insertarÃ¡ el botÃ³n arrastrado */
         .btn-drop-placeholder {
           width: 100%;
           min-height: 48px;
@@ -3719,7 +3751,7 @@ body.hud-editing .hud-editable:hover {
           transition: all 0.15s;
         }
 
-        /* El botón arrastrado se eleva por encima de todo */
+        /* El botÃ³n arrastrado se eleva por encima de todo */
         body.btn-dragging .btn-edit-drag,
         body.btn-dragging .btn-edit-overlay {
           display: none;
@@ -3731,7 +3763,7 @@ body.hud-editing .hud-editable:hover {
           border-radius: 14px;
           cursor: grabbing;
         }
-/* ===== Topbar compacto en m�vil (al final para mayor prioridad) ===== */
+/* ===== Topbar compacto en mï¿½vil (al final para mayor prioridad) ===== */
 @media (max-width: 420px) {
   .topbar-right {
     grid-template-columns: 1fr 1fr !important;
@@ -3777,7 +3809,7 @@ body.hud-editing .hud-editable:hover {
   }
 }
 
-/* ===== Barra inferior en m�vil (botones del topbar) ===== */
+/* ===== Barra inferior en mï¿½vil (botones del topbar) ===== */
 @media (max-width: 768px) {
   /* El topbar solo muestra logo + usuario + saldo */
   .topbar {
@@ -3829,13 +3861,13 @@ body.hud-editing .hud-editable:hover {
     font-size: 18px;
     flex-shrink: 0;
   }
-  /* Ajustar el men� para que no quede oculto detr�s de la barra inferior */
+  /* Ajustar el menï¿½ para que no quede oculto detrï¿½s de la barra inferior */
   #menu {
     padding-bottom: 70px;
   }
 }
 
-/* ===== Mejora visual de la barra inferior en m�vil ===== */
+/* ===== Mejora visual de la barra inferior en mï¿½vil ===== */
 @media (max-width: 768px) {
   .topbar-right {
     padding: 10px 12px;
@@ -3975,7 +4007,7 @@ body.hud-editing .hud-editable:hover {
   }
 }
 
-/* ===== Botones de sala m�s compactos en m�vil ===== */
+/* ===== Botones de sala mï¿½s compactos en mï¿½vil ===== */
 @media (max-width: 768px) {
   #room-select {
     width: 100% !important;
@@ -4001,38 +4033,36 @@ body.hud-editing .hud-editable:hover {
 }
 
 /* ===== Botones compactos en panel de recargas (admin) ===== */
-@media (max-width: 768px) {
-  .admin-approve,
-  .admin-reject {
-    width: auto !important;
-    flex: 1 !important;
-    min-width: 0 !important;
-    padding: 6px 8px !important;
-    font-size: 11px !important;
-    height: 30px !important;
-    border-radius: 10px !important;
-  }
-  #admin-refresh {
-    width: auto !important;
-    padding: 8px 20px !important;
-    font-size: 12px !important;
-    height: 36px !important;
-    border-radius: 12px !important;
-    margin: 0 auto !important;
-    display: block !important;
-  }
-  #recharge-section-back {
-    width: auto !important;
-    padding: 8px 16px !important;
-    font-size: 12px !important;
-    height: 34px !important;
-    border-radius: 12px !important;
-    margin: 0 auto !important;
-    display: block !important;
-  }
-  .recharge-item {
-    width: 100% !important;
-  }
+.admin-approve,
+.admin-reject {
+  width: auto !important;
+  flex: 1 !important;
+  min-width: 0 !important;
+  padding: 6px 8px !important;
+  font-size: 11px !important;
+  height: 30px !important;
+  border-radius: 10px !important;
+}
+#admin-refresh {
+  width: auto !important;
+  padding: 8px 20px !important;
+  font-size: 12px !important;
+  height: 36px !important;
+  border-radius: 12px !important;
+  margin: 0 auto !important;
+  display: block !important;
+}
+#recharge-section-back {
+  width: auto !important;
+  padding: 8px 16px !important;
+  font-size: 12px !important;
+  height: 34px !important;
+  border-radius: 12px !important;
+  margin: 0 auto !important;
+  display: block !important;
+}
+.recharge-item {
+  width: 100% !important;
 }
 
 /* ===== Barra inferior: oculta por defecto, visible tras login ===== */
@@ -4084,3 +4114,476 @@ body.hud-editing .hud-editable:hover {
 .google-btn:active {
   transform: scale(0.97);
 }
+.google-btn .google-logo {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #fff;
+  overflow: hidden;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+}
+.google-btn .google-logo svg {
+  width: 15px;
+  height: 15px;
+  display: block;
+}
+
+/* ===== Acoplar contenido al ancho del auth-box ===== */
+#auth-box > div {
+  width: 100% !important;
+  max-width: 100% !important;
+}
+#auth-logged-in {
+  width: 100% !important;
+  min-width: 0 !important;
+}
+#auth-logged-in > * {
+  width: 100% !important;
+  max-width: 100% !important;
+}
+#recharge-section {
+  width: 100% !important;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: stretch;
+}
+#admin-panel {
+  width: 100% !important;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: stretch;
+}
+#admin-recharges {
+  width: 100% !important;
+  min-width: 0 !important;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: stretch;
+}
+#pvp-section,
+#room-select,
+.subroom-select {
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+}
+
+/* ===== ConfirmaciÃ³n de salida por puerta ===== */
+#exit-confirm-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+.exit-confirm-box {
+  background: linear-gradient(160deg, rgba(30, 45, 70, 0.95), rgba(13, 21, 32, 0.97));
+  border: 1px solid rgba(255, 212, 59, 0.4);
+  border-radius: 20px;
+  padding: 28px 30px;
+  width: min(360px, 90vw);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  text-align: center;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+}
+
+/* Exit confirm responsivo en móvil */
+@media (max-width: 480px) {
+  .exit-confirm-box {
+    padding: 18px 16px;
+    gap: 10px;
+    border-radius: 14px;
+  }
+
+  .exit-confirm-icon {
+    font-size: 32px;
+  }
+
+  .exit-confirm-box h2 {
+    font-size: 17px;
+  }
+
+  .exit-confirm-box p {
+    font-size: 12px;
+  }
+
+  .exit-confirm-btns {
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .exit-confirm-btns .room-btn {
+    padding: 10px;
+    font-size: 13px;
+    width: 100%;
+  }
+}
+.exit-confirm-icon {
+  font-size: 44px;
+}
+.exit-confirm-box h2 {
+  color: #ffd43b;
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+.exit-confirm-box p {
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 14px;
+  line-height: 1.4;
+}
+.exit-confirm-btns {
+  display: flex;
+  gap: 10px;
+  width: 100%;
+  margin-top: 6px;
+}
+.exit-confirm-btns .room-btn {
+  flex: 1;
+  padding: 12px;
+  font-size: 14px;
+}
+
+/* ===== MÃ©todos de pago ===== */
+#payment-methods-box {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.payment-method {
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 13px;
+}
+.payment-method-name {
+  font-weight: 800;
+  color: #ffd43b;
+  margin-bottom: 4px;
+  font-size: 13px;
+}
+.payment-method p {
+  margin: 2px 0;
+  font-size: 12px;
+}
+#payment-methods-admin {
+  width: 100% !important;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: stretch;
+}
+#payment-methods-list {
+  width: 100% !important;
+  min-width: 0 !important;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.payment-method-edit {
+  width: 100% !important;
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 12px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.payment-method-edit input.pm-name {
+  width: 100%;
+  padding: 8px 10px;
+  font-size: 13px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(0, 0, 0, 0.4);
+  color: #fff;
+  outline: none;
+}
+.pm-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.pm-field-row {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.pm-field-row input {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 8px;
+  font-size: 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(0, 0, 0, 0.4);
+  color: #fff;
+  outline: none;
+}
+.pm-field-row button.pm-remove-field {
+  background: rgba(255, 107, 107, 0.2);
+  border: 1px solid rgba(255, 107, 107, 0.5);
+  color: #ff6b6b;
+  border-radius: 8px;
+  padding: 6px 9px;
+  font-size: 12px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.pm-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.pm-active {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.8);
+}
+#payment-methods-msg {
+  font-size: 13px;
+  text-align: center;
+}
+
+/* ===== Botones topbar mejorados (aspecto profesional) ===== */
+.topbar-right button,
+.topbar-right #gear-btn {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+  box-shadow:
+    0 4px 15px rgba(0, 0, 0, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.25) !important;
+}
+/* Brillo superior tipo "glass" */
+.topbar-right button::before,
+.topbar-right #gear-btn::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 8%;
+  right: 8%;
+  height: 45%;
+  border-radius: 50%;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0));
+  pointer-events: none;
+  z-index: 1;
+}
+/* Borde con brillo exterior */
+.topbar-right button::after,
+.topbar-right #gear-btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.05) 40%, rgba(255, 255, 255, 0.2));
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  z-index: 2;
+}
+.topbar-right button .btn-text,
+.topbar-right button {
+  position: relative;
+  z-index: 3;
+}
+/* Recargar: verde con glow */
+#recharge-top-btn {
+  background: linear-gradient(135deg, rgba(81, 207, 102, 0.45), rgba(81, 207, 102, 0.15) 60%, rgba(81, 207, 102, 0.25)) !important;
+  border-color: rgba(81, 207, 102, 0.7) !important;
+}
+#recharge-top-btn:hover {
+  box-shadow:
+    0 4px 22px rgba(81, 207, 102, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.25),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.2) !important;
+  border-color: #51cf66 !important;
+}
+/* Recargas admin: dorado con glow */
+#top-recharge-admin-btn {
+  background: linear-gradient(135deg, rgba(255, 212, 59, 0.45), rgba(255, 212, 59, 0.15) 60%, rgba(255, 212, 59, 0.25)) !important;
+  border-color: rgba(255, 212, 59, 0.7) !important;
+}
+#top-recharge-admin-btn:hover {
+  box-shadow:
+    0 4px 22px rgba(255, 212, 59, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.25),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.2) !important;
+  border-color: #ffd43b !important;
+}
+/* Salir: rojo con glow */
+#top-logout-btn {
+  background: linear-gradient(135deg, rgba(255, 107, 107, 0.45), rgba(255, 107, 107, 0.15) 60%, rgba(255, 107, 107, 0.25)) !important;
+  border-color: rgba(255, 107, 107, 0.7) !important;
+}
+#top-logout-btn:hover {
+  box-shadow:
+    0 4px 22px rgba(255, 107, 107, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.25),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.2) !important;
+  border-color: #ff6b6b !important;
+}
+/* Engranaje: azul con glow */
+#gear-btn {
+  background: linear-gradient(135deg, rgba(77, 171, 247, 0.45), rgba(77, 171, 247, 0.15) 60%, rgba(77, 171, 247, 0.25)) !important;
+  border-color: rgba(77, 171, 247, 0.7) !important;
+}
+#gear-btn:hover {
+  box-shadow:
+    0 4px 22px rgba(77, 171, 247, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.25),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.2) !important;
+  border-color: #4dabf7 !important;
+}
+
+/* ===== Iconos SVG propios (independientes del dispositivo) ===== */
+.btn-icon {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  display: inline-block;
+  vertical-align: middle;
+}
+.topbar-right .btn-icon {
+  width: 20px;
+  height: 20px;
+}
+#gear-btn .btn-icon {
+  width: 26px;
+  height: 26px;
+}
+.room-btn .btn-icon {
+  width: 18px;
+  height: 18px;
+}
+.box-title .title-icon {
+  width: 22px;
+  height: 22px;
+}
+/* Iconos del HUD (turbo, misil, telaraÃ±a, centinela, menÃº, zoom, split) */
+#turbo-icon svg,
+#splitter-icon svg,
+#guided-icon svg,
+#web-icon svg,
+#sentinel-icon svg,
+#split-icon svg {
+  width: 34px;
+  height: 34px;
+  display: block;
+  color: #fff;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.4));
+}
+#web-icon svg,
+#sentinel-icon svg {
+  width: 28px;
+  height: 28px;
+}
+#menu-btn svg,
+#fullscreen-btn svg,
+#hud-save-btn svg {
+  width: 24px;
+  height: 24px;
+  display: block;
+  color: #fff;
+}
+#zoom-in-btn svg,
+#zoom-out-btn svg {
+  width: 22px;
+  height: 22px;
+  display: block;
+  color: #fff;
+}
+#split-icon svg {
+  width: 30px;
+  height: 30px;
+}
+/* Botones de confirmaciÃ³n de salida */
+.exit-confirm-icon svg {
+  width: 48px;
+  height: 48px;
+  color: #ffd43b;
+}
+#exit-confirm-yes .btn-icon {
+  color: #51cf66;
+}
+#exit-confirm-no .btn-icon {
+  color: #ff6b6b;
+}
+#respawn-btn .btn-icon {
+  color: #ffd43b;
+}
+#death-menu-btn .btn-icon {
+  color: #fff;
+}
+#respawn-cost {
+  color: #ffd43b;
+  font-size: 14px;
+  font-weight: 700;
+  margin: -6px 0 4px;
+}
+/* ===== Panel de estadísticas (admin) ===== */
+#admin-stats-panel {
+  width: 100% !important;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: stretch;
+}
+#admin-stats-content {
+  width: 100% !important;
+}
+.stats-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.stat-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 12px;
+  padding: 10px 12px;
+}
+.stat-icon {
+  font-size: 22px;
+  flex-shrink: 0;
+}
+.stat-value {
+  flex: 1;
+  color: #fff;
+  font-weight: 800;
+  font-size: 15px;
+  text-align: right;
+}
+.stat-label {
+  color: rgba(255, 255, 255, 0.65);
+  font-size: 12px;
+  text-align: right;
+}
+

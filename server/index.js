@@ -33,6 +33,15 @@ const io = new Server(server, {
   }
 });
 
+// CORS para las rutas HTTP de Express (las rutas /api/*)
+app.use((req, res, next) => {
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+  if (req.method === 'OPTIONS') return res.sendStatus(204);
+  next();
+});
+
 // Endpoint de diagnóstico: guarda un heap snapshot (dev only)
 app.get('/__snapshot', (req, res) => {
   const file = path.join(__dirname, '..', `heap-${Date.now()}.heapsnapshot`);
@@ -384,7 +393,18 @@ setInterval(() => {
                                               }
                                               console.log('Salida/ganador:', player.username, 'ganó', player.moneyEarned, isBs ? 'BS' : 'USDT');
                                             }
-                                            io.to(player.id).volatile.emit('died', { score: Math.floor(player.score), exited: !!player.exited });
+                                            // Determinar el costo de reaparición (precio de entrada de la sala)
+                                            let respawnFee = 0;
+                                            let respawnCurrency = 'Bs';
+                                            for (const [rid, room] of Object.entries(rooms)) {
+                                              if (room === g) {
+                                                const fee = ROOM_FEES[rid] || { bs: 0, usdt: 0 };
+                                                respawnFee = fee.bs || fee.usdt || 0;
+                                                respawnCurrency = fee.bs > 0 ? 'Bs' : 'USDT';
+                                                break;
+                                              }
+                                            }
+                                            io.to(player.id).volatile.emit('died', { score: Math.floor(player.score), exited: !!player.exited, respawnFee, respawnCurrency });
                                           }
                                     continue;
                                   }
@@ -394,6 +414,15 @@ setInterval(() => {
       } catch (e) {
         console.error('[STATE] error en getStateFor(' + player.id + '):', e);
       }
+            // Si el jugador tocó una puerta de salida, pedir confirmación (una sola vez)
+            if (player.pendingExit && !player.exitPrompted) {
+              player.exitPrompted = true;
+              const isBs = g === rooms['bs-10'] || g === rooms['bs-50'] || g === rooms['bs-500'];
+                          io.to(player.id).emit('exit_prompt', {
+                money: player.pendingExit.money || 0,
+                currency: isBs ? 'Bs' : 'USDT'
+              });
+            }
     }
   }
 }, 50);
@@ -545,6 +574,34 @@ io.on('connection', (socket) => {
               socket.emit('adminRechargeResult', res);
             });
 
+                        // Obtener métodos de pago (admin: todos / usuario: solo activos)
+                        socket.on('getPaymentMethods', async (cb) => {
+                          const res = await auth.getPaymentMethods();
+                          if (socket.data.isAdmin) {
+                            socket.emit('paymentMethods', res);
+                          } else {
+                            socket.emit('paymentMethods', { list: (res.list || []).filter((m) => m.active) });
+                          }
+                          if (typeof cb === 'function') cb(res);
+                        });
+
+                        // Guardar métodos de pago (solo admin)
+                        socket.on('savePaymentMethods', async (data, cb) => {
+                          if (!socket.data.isAdmin) return;
+                          const methods = data && data.methods ? data.methods : [];
+                          const res = await auth.savePaymentMethods(methods);
+                          if (typeof cb === 'function') cb(res);
+                          else socket.emit('paymentMethodsSaved', res);
+                        });
+
+                        // Obtener estadísticas del servidor (solo admin)
+                        socket.on('adminGetStats', async (cb) => {
+                          if (!socket.data.isAdmin) return;
+                          const res = await auth.getServerStats();
+                          if (typeof cb === 'function') cb(res);
+                          else socket.emit('adminStats', res);
+                        });
+
     socket.on('join', async (data) => {
       const name = (data && data.name ? String(data.name) : 'Anónimo').slice(0, 16);
       const skinIndex = data && Number.isInteger(data.skinIndex) ? data.skinIndex : 0;
@@ -560,14 +617,18 @@ io.on('connection', (socket) => {
                   // Determinar la razón
                   let reason = 'La partida está en curso. Espera a que termine para volver a entrar.';
                   const rejoinCd = game.getRejoinCooldown(username);
-                  if (rejoinCd > 0) {
-                    const secs = Math.ceil(rejoinCd / 1000);
-                    reason = 'Saliste de esta sala. Puedes volver a entrar en ' + secs + 's.';
-                  } else if (game.countHumans() >= CONFIG.MAX_PLAYERS_PER_ROOM) {
-                    reason = 'La sala está llena (' + CONFIG.MAX_PLAYERS_PER_ROOM + ' jugadores). Espera a que termine la ronda.';
-                  } else if (game.lobby.closed) {
-                    reason = 'La entrada a esta sala ya cerró. Espera a la próxima ronda.';
-                  }
+                                                    if (game.hasExited(username)) {
+                                                      reason = 'Saliste voluntariamente de esta sala. No puedes volver a entrar hasta que termine la ronda.';
+                                                    } else if (game.hasRespawned(username)) {
+                                                      reason = 'Ya reapareciste esta partida. Solo puedes reaparecer 1 vez. Espera a que termine la ronda.';
+                                                    } else if (rejoinCd > 0) {
+                                    const secs = Math.ceil(rejoinCd / 1000);
+                                    reason = 'Saliste de esta sala. Puedes volver a entrar en ' + secs + 's.';
+                                  } else if (game.countHumans() >= CONFIG.MAX_PLAYERS_PER_ROOM) {
+                                    reason = 'La sala está llena (' + CONFIG.MAX_PLAYERS_PER_ROOM + ' jugadores). Espera a que termine la ronda.';
+                                  } else if (game.lobby.closed) {
+                                    reason = 'La entrada a esta sala ya cerró. Espera a la próxima ronda.';
+                                  }
                   socket.emit('join_failed', { reason });
                   console.log('Entrada rechazada:', username, 'sala:', subroom, '-', reason);
                   return;
@@ -706,9 +767,27 @@ io.on('connection', (socket) => {
       console.log('Jugador salió al menú:', socket.id);
     });
 
-  socket.on('disconnect', () => {
-    const game = getGame(socket);
-    game.removePlayer(socket.id);
+  // Confirmar la salida por puerta (el jugador aceptó salir de la partida)
+      socket.on('confirmExit', () => {
+        const game = getGame(socket);
+        const player = game.players.get(socket.id);
+        if (!player) return;
+        game.confirmExit(player);
+        console.log('Salida confirmada:', socket.id, 'sala:', socket.data.room);
+      });
+
+      // Cancelar la salida por puerta (el jugador rechazó salir)
+      socket.on('cancelExit', () => {
+        const game = getGame(socket);
+        const player = game.players.get(socket.id);
+        if (!player) return;
+        game.cancelExit(player);
+        console.log('Salida cancelada:', socket.id);
+      });
+
+    socket.on('disconnect', () => {
+      const game = getGame(socket);
+      game.removePlayer(socket.id);
       // Si ya no hay jugadores en práctica, eliminar los bots
       game.syncBots();
       console.log('Cliente desconectado:', socket.id);

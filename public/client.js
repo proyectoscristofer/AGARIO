@@ -526,19 +526,44 @@ socket.on('died', (data) => {
   stopLoop();
   stopMusic();
   document.getElementById('hud').classList.add('hidden');
-  document.getElementById('death-screen').classList.add('hidden');
-  document.getElementById('menu').classList.remove('hidden');
-  updateOrientation();
+  document.getElementById('disconnect-screen').classList.add('hidden');
+
+  // Si salió por una puerta (ganó con dinero), ir al menú normal
+  if (data && data.exited) {
+    document.getElementById('death-screen').classList.add('hidden');
+    document.getElementById('menu').classList.remove('hidden');
+    showToast('✅ ¡Saliste con el dinero recolectado!', 4000, 'warn');
+  } else {
+    // Murió: mostrar pantalla de muerte con botón "Reaparecer"
+    // si puede volver a entrar a la misma sala
+    const deathScreen = document.getElementById('death-screen');
+    const scoreEl = document.getElementById('death-score');
+    if (scoreEl) scoreEl.textContent = 'Puntaje: ' + Math.floor(game.score);
+    const respawnBtn = document.getElementById('respawn-btn');
+        const respawnCost = document.getElementById('respawn-cost');
+        if (respawnBtn) {
+          // Mostrar el botón si hay una sala a la que volver (jugador registrado)
+          const canRespawn = !!(currentUser && lastJoinData && lastJoinData.subroom);
+          respawnBtn.classList.toggle('hidden', !canRespawn);
+          if (canRespawn) respawnBtn.textContent = '⚔️ Reaparecer';
+          // Mostrar el costo de reaparición (precio de entrada de la sala)
+          if (respawnCost) {
+            if (canRespawn && data && data.respawnFee > 0) {
+              respawnCost.textContent = 'Costo: ' + formatMoney(data.respawnFee) + ' ' + (data.respawnCurrency || 'Bs');
+              respawnCost.classList.remove('hidden');
+            } else {
+              respawnCost.classList.add('hidden');
+            }
+          }
+        }
+        deathScreen.classList.remove('hidden');
+    updateOrientation();
     unlockOrientation();
     exitFullscreen();
-    refreshRoomStates();
-    // Actualizar el saldo (el dinero recolectado se acredita al morir/salir)
-    if (currentUser) socket.emit('getBalance', { username: currentUser });
-
-  // Si salió por una puerta, mostrar un mensaje de éxito
-  if (data && data.exited) {
-    showToast('✅ ¡Saliste con el dinero recolectado!', 4000, 'warn');
   }
+
+  // Actualizar el saldo (el dinero recolectado se acredita al morir/salir)
+  if (currentUser) socket.emit('getBalance', { username: currentUser });
 
   // Guardar el puntaje en el leaderboard global de Firebase
   if (fbReady && fbSaveScoreFn && game.score > 0) {
@@ -547,6 +572,32 @@ socket.on('died', (data) => {
     if (fbTrackFn) fbTrackFn('player_died', { score: game.score });
   }
 });
+
+  // ---------- Confirmación de salida por puerta ----------
+  // El servidor pide confirmación cuando el jugador toca una puerta de salida.
+  socket.on('exit_prompt', (data) => {
+    const money = (data && data.money) || 0;
+    const currency = (data && data.currency) || 'Bs';
+    const text = document.getElementById('exit-confirm-text');
+    if (text) text.textContent = '¿Seguro que quieres salir con ' + formatMoney(money) + ' ' + currency + '?';
+    document.getElementById('exit-confirm-screen').classList.remove('hidden');
+  });
+
+  const exitConfirmYes = document.getElementById('exit-confirm-yes');
+  if (exitConfirmYes) {
+    exitConfirmYes.addEventListener('click', () => {
+      document.getElementById('exit-confirm-screen').classList.add('hidden');
+      socket.emit('confirmExit');
+    });
+  }
+
+  const exitConfirmNo = document.getElementById('exit-confirm-no');
+  if (exitConfirmNo) {
+    exitConfirmNo.addEventListener('click', () => {
+      document.getElementById('exit-confirm-screen').classList.add('hidden');
+      socket.emit('cancelExit');
+    });
+  }
 
 // Partida reanudada tras una desconexión
 socket.on('resumed', (data) => {
@@ -593,6 +644,33 @@ if (resumeBtn) {
       }
     };
     tryResume();
+  });
+}
+
+    // Botón "Reaparecer": volver a entrar a la misma sala tras morir
+    const respawnBtn = document.getElementById('respawn-btn');
+    if (respawnBtn) {
+      respawnBtn.addEventListener('click', () => {
+        if (!lastJoinData || !lastJoinData.subroom) {
+          document.getElementById('death-screen').classList.add('hidden');
+          document.getElementById('menu').classList.remove('hidden');
+          return;
+        }
+        // Reutilizar el último join (misma sala, mismo usuario)
+        const data = Object.assign({}, lastJoinData);
+        data.skinIndex = selectedSkin; // usar la skin actual si cambió
+        document.getElementById('death-screen').classList.add('hidden');
+        doJoin(data);
+      });
+    }
+
+    // Botón "Menú principal" desde la pantalla de muerte
+const deathMenuBtn = document.getElementById('death-menu-btn');
+if (deathMenuBtn) {
+  deathMenuBtn.addEventListener('click', () => {
+    document.getElementById('death-screen').classList.add('hidden');
+    document.getElementById('menu').classList.remove('hidden');
+    refreshRoomStates();
   });
 }
 
@@ -1436,7 +1514,7 @@ function updateCamera() {
 // ---------- Dibujo ----------
 function drawGrid() {
   // En móvil/Safari la cuadrícula es más espaciada (menos líneas = más rápido)
-  const size = isLowPerf ? 100 : 50;
+    const size = isLowPerf ? 100 : 80;
   const startX = Math.floor((camera.x - viewW / 2 / camera.zoom) / size) * size;
     const startY = Math.floor((camera.y - viewH / 2 / camera.zoom) / size) * size;
     const endX = camera.x + viewW / 2 / camera.zoom;
@@ -1526,9 +1604,9 @@ function drawExits() {
 function drawFood() {
   // Agrupar por color para reducir cambios de estado del canvas (más rápido)
   const byColor = {};
-  // En móvil/Safari con jugador grande (zoom bajo) hay mucha comida visible:
+  // Con jugador grande (zoom bajo) hay mucha comida visible:
   // se dibuja solo una fracción (la más cercana) para mantener los FPS.
-  const foodLimit = (isLowPerf && camera.zoom < 0.6) ? 400 : Infinity;
+    const foodLimit = camera.zoom < 0.6 ? 500 : Infinity;
   let drawn = 0;
   for (const [x, y, color] of game.food) {
     if (drawn >= foodLimit) break;
@@ -2032,7 +2110,7 @@ function drawCells() {
                                         // Con muchas células propias (jugador dividido) se reducen
                                         // los puntos por célula: en iPhone/Safari evita el bajón a 24 FPS
                                         const myCellCount = game.playerCells.size;
-                                        const N = lowResMode ? 24 : (isLowPerf ? (myCellCount > 4 ? 24 : (myCellCount > 1 ? 32 : 40)) : (r > 300 ? 32 : (r > 150 ? 48 : 64)));
+                                        const N = lowResMode ? 24 : (isLowPerf ? (myCellCount > 4 ? 24 : (myCellCount > 1 ? 32 : 40)) : (r > 300 ? 28 : (r > 150 ? 40 : 48)));
         const points = [];
         for (let i = 0; i < N; i++) {
           const a = (i / N) * Math.PI * 2;
@@ -2895,11 +2973,13 @@ if (tipsNextBtn) {
 }
 
 // La función real de unirse a la partida
+let lastJoinData = null; // guardar el último join para poder reaparecer
 function doJoin(joinData) {
   ensureAudio(); // desbloquear audio con el gesto del usuario
   enterFullscreen(); // iniciar en pantalla completa
   lockLandscape(); // forzar orientación horizontal (donde el navegador lo permite)
   initPerfMonitor(); // activar toasts de FPS/latencia durante la partida
+  lastJoinData = joinData; // guardar para el botón "Reaparecer"
   socket.emit('join', joinData);
 }
 
@@ -3074,7 +3154,8 @@ if (gearBtn) {
       socket.emit('getBalance', { username: currentUser });
       socket.emit('getRecharges', { username: currentUser });
       loadCryptoRecharges();
-    });
+          requestPaymentMethods();
+        });
   }
 
     // Abrir la sección de recargas admin desde el botón del top bar
@@ -3090,6 +3171,7 @@ if (gearBtn) {
                   adminPanel.classList.remove('hidden');
                   socket.emit('adminGetPendingRecharges');
                 }
+                                requestPaymentMethods();
               });
             }
 
@@ -3190,12 +3272,28 @@ function applyHudLayout() {
     const cfg = layout[id];
     // Formato nuevo: % del viewport (coincide entre orientaciones)
     // Formato viejo: píxeles absolutos (compatibilidad)
-    el.style.left = cfg.leftPct !== undefined ? (cfg.leftPct / 100 * vw) + 'px' : (cfg.left !== undefined ? cfg.left + 'px' : '');
-    el.style.top = cfg.topPct !== undefined ? (cfg.topPct / 100 * vh) + 'px' : (cfg.top !== undefined ? cfg.top + 'px' : '');
-    el.style.right = cfg.rightPct !== undefined ? (cfg.rightPct / 100 * vw) + 'px' : (cfg.right !== undefined ? cfg.right + 'px' : '');
-    el.style.bottom = cfg.bottomPct !== undefined ? (cfg.bottomPct / 100 * vh) + 'px' : (cfg.bottom !== undefined ? cfg.bottom + 'px' : '');
-    el.style.width = cfg.widthPct !== undefined ? (cfg.widthPct / 100 * vw) + 'px' : (cfg.width !== undefined ? cfg.width + 'px' : '');
-    el.style.height = cfg.heightPct !== undefined ? (cfg.heightPct / 100 * vh) + 'px' : (cfg.height !== undefined ? cfg.height + 'px' : '');
+    // IMPORTANTE: nunca aplicar top+bottom ni left+right juntos (estira el elemento).
+    // Siempre usar top/left + width/height.
+    if (cfg.leftPct !== undefined) el.style.left = (cfg.leftPct / 100 * vw) + 'px';
+    else if (cfg.left !== undefined) el.style.left = cfg.left + 'px';
+    else el.style.left = '';
+
+    if (cfg.topPct !== undefined) el.style.top = (cfg.topPct / 100 * vh) + 'px';
+    else if (cfg.top !== undefined) el.style.top = cfg.top + 'px';
+    else el.style.top = '';
+
+    // Limpiar right/bottom para evitar estiramiento
+    el.style.right = '';
+    el.style.bottom = '';
+
+    if (cfg.widthPct !== undefined) el.style.width = (cfg.widthPct / 100 * vw) + 'px';
+    else if (cfg.width !== undefined) el.style.width = cfg.width + 'px';
+    else el.style.width = '';
+
+    if (cfg.heightPct !== undefined) el.style.height = (cfg.heightPct / 100 * vh) + 'px';
+    else if (cfg.height !== undefined) el.style.height = cfg.height + 'px';
+    else el.style.height = '';
+
     el.style.fontSize = cfg.fontSize !== undefined ? cfg.fontSize + 'px' : '';
     el.style.transform = cfg.transform !== undefined ? cfg.transform : '';
   }
@@ -3276,11 +3374,10 @@ function collectHudLayout() {
     const el = document.getElementById(id);
     if (!el) continue;
     const cfg = {};
-    // Guardar como % del viewport para que coincida entre orientaciones
+    // Guardar como % del viewport para que coincida entre orientaciones.
+    // Solo left/top + width/height (nunca right/bottom, para no estirar).
     if (el.style.left) cfg.leftPct = parseFloat(el.style.left) / vw * 100;
     if (el.style.top) cfg.topPct = parseFloat(el.style.top) / vh * 100;
-    if (el.style.right) cfg.rightPct = parseFloat(el.style.right) / vw * 100;
-    if (el.style.bottom) cfg.bottomPct = parseFloat(el.style.bottom) / vh * 100;
     if (el.style.width) cfg.widthPct = parseFloat(el.style.width) / vw * 100;
     if (el.style.height) cfg.heightPct = parseFloat(el.style.height) / vh * 100;
     if (el.style.fontSize) cfg.fontSize = parseFloat(el.style.fontSize);
@@ -3542,6 +3639,41 @@ socket.on('recharges', (data) => {
     return '<div class="recharge-item"><span class="amt">' + formatMoney(r.amount) + ' Bs</span><span class="st ' + st + '">' + stText + '</span></div>';
   }).join('');
 });
+
+  // ---------- Métodos de pago (mostrar al usuario en el modal de recarga) ----------
+  const paymentMethodsBox = document.getElementById('payment-methods-box');
+  function renderPaymentMethods(data) {
+    if (!paymentMethodsBox) return;
+    const list = (data && data.list) || [];
+    if (!list.length) {
+      paymentMethodsBox.innerHTML = '<p style="color:rgba(255,255,255,0.5);font-size:12px">Sin métodos de pago configurados.</p>';
+      return;
+    }
+    paymentMethodsBox.innerHTML = list.map((m) => {
+      const d = m.details || {};
+      let html = '<div class="payment-method">';
+      html += '<div class="payment-method-name">' + (m.name || 'Método de pago') + '</div>';
+      for (const key of Object.keys(d)) {
+        const label = key.charAt(0).toUpperCase() + key.slice(1).replace(/_/g, ' ');
+        html += '<p>' + label + ': <b>' + d[key] + '</b></p>';
+      }
+      html += '</div>';
+      return html;
+    }).join('');
+  }
+
+  // Recibir métodos de pago
+  socket.on('paymentMethods', (data) => {
+    renderPaymentMethods(data);
+    renderAdminPaymentMethods(data);
+  });
+
+  // Pedir métodos de pago al abrir el modal de recarga y tras login
+  function requestPaymentMethods() {
+    if (window.socket && window.socket.connected) {
+      window.socket.emit('getPaymentMethods');
+    }
+  }
 
 // ---------- Recarga cripto (Paykassa) ----------
 const cryptoAmountInput = document.getElementById('crypto-amount');
@@ -3838,6 +3970,157 @@ if (adminRefresh) {
   adminRefresh.addEventListener('click', () => socket.emit('adminGetPendingRecharges'));
 }
 
+// ---------- Gestión de métodos de pago (admin) ----------
+let pmState = { list: [] };
+const paymentMethodsAdmin = document.getElementById('payment-methods-admin');
+const paymentMethodsList = document.getElementById('payment-methods-list');
+const paymentMethodsMsg = document.getElementById('payment-methods-msg');
+const paymentMethodsBtn = document.getElementById('admin-payment-methods-btn');
+
+function setPaymentMethodsMsg(text, isError) {
+  if (!paymentMethodsMsg) return;
+  paymentMethodsMsg.textContent = text || '';
+  paymentMethodsMsg.style.color = isError ? '#ff6b6b' : '#51cf66';
+}
+
+function renderAdminPaymentMethods(data) {
+  if (!paymentMethodsList) return;
+  const list = (data && data.list) || [];
+  pmState.list = list.map((m) => JSON.parse(JSON.stringify(m)));
+  const box = paymentMethodsList;
+  if (!list.length) {
+    box.innerHTML = '<div style="color:rgba(255,255,255,0.5);font-size:12px;text-align:center">Sin métodos de pago. Agrega uno.</div>';
+    return;
+  }
+  box.innerHTML = list.map((m, i) => {
+    const d = m.details || {};
+    return '<div class="payment-method-edit" data-idx="' + i + '">' +
+      '<input class="pm-name" value="' + escAttr(m.name || '') + '" placeholder="Nombre (ej: Pago móvil Banesco)" />' +
+      '<div class="pm-fields"></div>' +
+      '<div class="pm-actions">' +
+        '<label class="pm-active"><input type="checkbox" class="pm-active-cb" ' + (m.active !== false ? 'checked' : '') + ' /> Activo</label>' +
+        '<button class="room-btn pm-add-field" style="padding:6px 10px;font-size:12px">➕ Campo</button>' +
+        '<button class="room-btn pm-del" style="padding:6px 10px;font-size:12px;border-color:rgba(255,107,107,0.5);background:rgba(255,107,107,0.15)">🗑 Eliminar</button>' +
+      '</div>' +
+    '</div>';
+  }).join('');
+
+  // Llenar los campos de cada método
+  box.querySelectorAll('.payment-method-edit').forEach((el) => {
+    const idx = parseInt(el.dataset.idx, 10);
+    const m = pmState.list[idx];
+    const d = m.details || {};
+    m.details = d;
+    const fieldsEl = el.querySelector('.pm-fields');
+    fieldsEl.innerHTML = Object.keys(d).map((key) =>
+      '<div class="pm-field-row"><input class="pm-key" value="' + escAttr(key) + '" placeholder="Campo (ej: banco)" /><input class="pm-val" value="' + escAttr(d[key]) + '" placeholder="Valor" /><button class="pm-remove-field">✕</button></div>'
+    ).join('');
+
+    // Nombre
+    el.querySelector('.pm-name').addEventListener('input', (e) => { m.name = e.target.value; });
+    // Activo
+    el.querySelector('.pm-active-cb').addEventListener('change', (e) => { m.active = e.target.checked; });
+    // Agregar campo
+    el.querySelector('.pm-add-field').addEventListener('click', () => {
+      const row = document.createElement('div');
+      row.className = 'pm-field-row';
+      row.innerHTML = '<input class="pm-key" placeholder="Campo (ej: banco)" /><input class="pm-val" placeholder="Valor" /><button class="pm-remove-field">✕</button>';
+      fieldsEl.appendChild(row);
+      bindPmRow(row, m);
+    });
+    // Eliminar método
+    el.querySelector('.pm-del').addEventListener('click', () => {
+      pmState.list.splice(idx, 1);
+      renderAdminPaymentMethods({ list: pmState.list });
+    });
+    // Bindear campos existentes
+    fieldsEl.querySelectorAll('.pm-field-row').forEach((row) => bindPmRow(row, m));
+  });
+}
+
+function bindPmRow(row, m) {
+  const keyInput = row.querySelector('.pm-key');
+  const valInput = row.querySelector('.pm-val');
+  const upd = () => {
+    const key = (keyInput.value || '').trim();
+    if (!key) return;
+    m.details[key] = valInput.value;
+  };
+  keyInput.addEventListener('input', () => {
+    // Reconstruir objeto para mantener solo las claves actuales
+    const next = {};
+    Object.keys(m.details).forEach((k) => { if (k !== keyInput.dataset.orig) next[k] = m.details[k]; });
+    m.details = next;
+    const nk = (keyInput.value || '').trim();
+    if (nk) { m.details[nk] = valInput.value; keyInput.dataset.orig = nk; }
+  });
+  valInput.addEventListener('input', upd);
+  keyInput.dataset.orig = keyInput.value;
+  row.querySelector('.pm-remove-field').addEventListener('click', () => {
+    delete m.details[keyInput.value];
+    row.remove();
+  });
+  upd();
+}
+
+function escAttr(str) {
+  return String(str || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+// Abrir gestión de métodos de pago (admin)
+if (paymentMethodsBtn) {
+  paymentMethodsBtn.addEventListener('click', () => {
+    if (!isAdmin) return;
+    document.getElementById('admin-panel').classList.add('hidden');
+    paymentMethodsAdmin.classList.remove('hidden');
+    setPaymentMethodsMsg('');
+    requestPaymentMethods();
+  });
+}
+
+// Volver desde la gestión de métodos de pago
+const paymentMethodsBack = document.getElementById('payment-methods-back');
+if (paymentMethodsBack) {
+  paymentMethodsBack.addEventListener('click', () => {
+    paymentMethodsAdmin.classList.add('hidden');
+    document.getElementById('admin-panel').classList.remove('hidden');
+  });
+}
+
+// Agregar método de pago
+const paymentMethodsAdd = document.getElementById('payment-methods-add');
+if (paymentMethodsAdd) {
+  paymentMethodsAdd.addEventListener('click', () => {
+    pmState.list.push({ id: 'pm_' + Date.now(), name: '', type: 'bs', details: { banco: '', telefono: '', cedula: '', titular: '' }, active: true, createdAt: Date.now() });
+    renderAdminPaymentMethods({ list: pmState.list });
+  });
+}
+
+// Guardar métodos de pago
+const paymentMethodsSave = document.getElementById('payment-methods-save');
+if (paymentMethodsSave) {
+  paymentMethodsSave.addEventListener('click', () => {
+    // Limpiar campos vacíos
+    const clean = pmState.list.map((m) => {
+      const details = {};
+      Object.keys(m.details || {}).forEach((k) => {
+        const v = String(m.details[k] || '').trim();
+        if (k.trim() && v) details[k.trim()] = v;
+      });
+      return { id: m.id, name: (m.name || '').trim(), type: m.type || 'bs', details, active: m.active !== false, createdAt: m.createdAt || Date.now() };
+    }).filter((m) => m.name);
+    if (!clean.length) { setPaymentMethodsMsg('Agrega al menos un método con nombre.', true); return; }
+    socket.emit('savePaymentMethods', { methods: clean }, (res) => {
+      if (res && res.ok) {
+        setPaymentMethodsMsg('✅ Métodos de pago guardados.', false);
+        requestPaymentMethods();
+      } else {
+        setPaymentMethodsMsg((res && res.error) || 'Error al guardar', true);
+      }
+    });
+  });
+}
+
 // Notificación al usuario cuando su recarga es aprobada
 socket.on('recharge_approved', (data) => {
   if (data && data.amount) {
@@ -3845,6 +4128,54 @@ socket.on('recharge_approved', (data) => {
     socket.emit('getRecharges', { username: currentUser });
   }
 });
+
+// ---------- Panel de estadísticas del servidor (admin) ----------
+const adminStatsBtn = document.getElementById('admin-stats-btn');
+const adminStatsPanel = document.getElementById('admin-stats-panel');
+const adminStatsContent = document.getElementById('admin-stats-content');
+
+function renderAdminStats(data) {
+  if (!adminStatsContent) return;
+  if (!data || !data.ok || !data.stats) {
+    adminStatsContent.innerHTML = '<div style="color:#ff6b6b;text-align:center">Error al cargar estadísticas</div>';
+    return;
+  }
+  const s = data.stats;
+  const lastDate = s.lastRechargeAt ? new Date(s.lastRechargeAt).toLocaleString('es-VE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '—';
+  const cards = [
+    { icon: '👥', label: 'Usuarios registrados', value: s.users },
+    { icon: '💳', label: 'Recargas totales', value: s.recharges },
+    { icon: '⏳', label: 'Recargas pendientes', value: s.pendingRecharges },
+    { icon: '✅', label: 'Recargas aprobadas', value: s.approvedRecharges },
+    { icon: '❌', label: 'Recargas rechazadas', value: s.rejectedRecharges },
+    { icon: '🇻🇪', label: 'Bs. acreditados', value: formatMoney(s.totalBsPaid) + ' Bs' },
+    { icon: '💵', label: 'USDT acreditados', value: formatMoney(s.totalUsdtPaid) + ' USDT' },
+    { icon: '🕐', label: 'Última recarga', value: lastDate }
+  ];
+  adminStatsContent.innerHTML = '<div class="stats-grid">' + cards.map((c) =>
+    '<div class="stat-card"><div class="stat-icon">' + c.icon + '</div><div class="stat-value">' + c.value + '</div><div class="stat-label">' + c.label + '</div></div>'
+  ).join('') + '</div>';
+}
+
+// Abrir panel de estadísticas (solo admin)
+if (adminStatsBtn) {
+  adminStatsBtn.addEventListener('click', () => {
+    if (!isAdmin) return;
+    document.getElementById('admin-panel').classList.add('hidden');
+    adminStatsPanel.classList.remove('hidden');
+    adminStatsContent.innerHTML = '<div style="color:rgba(255,255,255,0.5);text-align:center">Cargando estadísticas...</div>';
+    socket.emit('adminGetStats', (res) => renderAdminStats(res));
+  });
+}
+
+// Volver desde el panel de estadísticas
+const adminStatsBack = document.getElementById('admin-stats-back');
+if (adminStatsBack) {
+  adminStatsBack.addEventListener('click', () => {
+    adminStatsPanel.classList.add('hidden');
+    document.getElementById('admin-panel').classList.remove('hidden');
+  });
+}
 
 // Recibir el saldo de la cuenta (BS y USDT) — se muestra en el modal de recarga y en la barra superior
 socket.on('balance', (data) => {
