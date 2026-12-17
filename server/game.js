@@ -596,31 +596,40 @@ class Game {
       canJoin(username) {
         // Límite de jugadores humanos
         if (this.countHumans() >= CONFIG.MAX_PLAYERS_PER_ROOM) return false;
-        // Si la entrada está cerrada (lobby cerrado o partida en curso),
-        // solo pueden entrar jugadores que ya estaban en la partida
-        // (los que se desconectaron y quieren reanudar).
-        if (this.lobby.closed || this.match.active) {
-          if (!username) return false; // invitados no pueden entrar
-                        // Si salió voluntariamente por una puerta, NO puede volver
-                        // a entrar hasta que termine la ronda.
-                        if (this.match.exitedPlayers.has(username)) {
-                          return false;
-                        }
-                        // Si el jugador murió, permitirle volver a entrar (reaparecer con masa inicial),
-                        // solo si NO ha reaparecido ya en esta partida (máximo 1 vez).
-                        if (this.match.deadPlayers.has(username)) {
-                          if (this.match.respawned.has(username)) {
-                            return false; // ya reapareció: no puede volver
-                          }
-                          this.match.deadPlayers.delete(username);
-                          this.match.respawned.add(username); // registrar reaparición
-                          return true;
-                        }
-                        // Si no murió, permitir solo a los que ya estaban en la partida
-                        return this.wasInMatch(username);
-                      }
-                      return true;
-                    }
+              // Si la entrada está cerrada (lobby cerrado o partida en curso):
+              // - Los jugadores NUEVOS (que no participan) SI pueden entrar si hay
+              //   cupo libre, para que no queden bloqueados fuera de la sala.
+              // - Solo se restringe a los que YA participaron (muertos/exited/respawned)
+              //   o a invitados cuando la partida ya empezó.
+              if (this.lobby.closed || this.match.active) {
+                // Si salió voluntariamente por una puerta, NO puede volver
+                // a entrar hasta que termine la ronda.
+                if (username && this.match.exitedPlayers.has(username)) {
+                  return false;
+                }
+                // Si el jugador murió en esta partida:
+                // - Sin usuario (invitado) no puede volver a entrar.
+                // - Con usuario puede reaparecer 1 vez (máx 1).
+                if (username && this.match.deadPlayers.has(username)) {
+                  if (this.match.respawned.has(username)) {
+                    return false; // ya reapareció: no puede volver
+                  }
+                  this.match.deadPlayers.delete(username);
+                  this.match.respawned.add(username); // registrar reaparición
+                  return true;
+                }
+                // Invitados: solo pueden entrar si el lobby sigue abierto (aún no
+                // cerró la entrada ni empezó la partida). Si ya está en curso,
+                // un invitado nuevo no puede entrar a mitad de partida.
+                if (!username && (this.lobby.closed || this.match.active)) {
+                  return false;
+                }
+                // El resto (jugador nuevo o el que estaba dentro) puede entrar
+                // mientras haya cupo libre.
+                return true;
+              }
+              return true;
+            }
 
       // ¿El jugador ya estaba en la partida actual?
       wasInMatch(username) {

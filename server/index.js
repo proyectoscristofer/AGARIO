@@ -454,8 +454,15 @@ setInterval(() => {
                                                                                         // pantalla de muerte: la de victoria se envía desde el tick.
                                                                                         const isWinner = g.match && g.match.winner && g.match.winner.id === player.id;
                                                                                         if (!isWinner) {
-                                                                                          io.to(player.id).volatile.emit('died', { score: Math.floor(player.score), exited: !!player.exited, respawnFee, respawnCurrency });
-                                                                                        }
+                                                                                                                                      io.to(player.id).volatile.emit('died', {
+                                                                                                                                        score: Math.floor(player.score),
+                                                                                                                                        exited: !!player.exited,
+                                                                                                                                        respawnFee, respawnCurrency,
+                                                                                                                                        // true si la ronda ya terminó (el último jugador
+                                                                                                                                        // comió a todos): no debe poder reaparecer
+                                                                                                                                        matchOver: !!(g.match && g.match.ended)
+                                                                                                                                      });
+                                                                                                                                    }
                                                                                       }
                                                                                 continue;
                                                                               }

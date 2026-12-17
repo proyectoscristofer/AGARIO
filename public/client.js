@@ -544,12 +544,15 @@ socket.on('died', (data) => {
         const respawnCost = document.getElementById('respawn-cost');
         if (respawnBtn) {
           // Mostrar el botón si hay una sala a la que volver (jugador registrado)
-          const canRespawn = !!(currentUser && lastJoinData && lastJoinData.subroom);
-          respawnBtn.classList.toggle('hidden', !canRespawn);
-          if (canRespawn) respawnBtn.textContent = '⚔️ Reaparecer';
+                  // PERO nunca si la ronda ya terminó (el último jugador comió a todos):
+                  // en ese caso el ganador ganó la ronda y no hay nada que reaparecer.
+                  const matchOver = !!(data && data.matchOver);
+                  const canRespawn = !matchOver && !!(currentUser && lastJoinData && lastJoinData.subroom);
+                  respawnBtn.classList.toggle('hidden', !canRespawn);
+                  if (canRespawn) respawnBtn.textContent = '⚔️ Reaparecer';
           // Mostrar el costo de reaparición (precio de entrada de la sala)
           if (respawnCost) {
-            if (canRespawn && data && data.respawnFee > 0) {
+                      if (canRespawn && data && data.respawnFee > 0 && !matchOver) {
               respawnCost.textContent = 'Costo: ' + formatMoney(data.respawnFee) + ' ' + (data.respawnCurrency || 'Bs');
               respawnCost.classList.remove('hidden');
             } else {
