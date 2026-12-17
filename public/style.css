@@ -4587,3 +4587,49 @@ body.hud-editing .hud-editable:hover {
   text-align: right;
 }
 
+/* ===== Estadísticas del servidor (tiempo real) ===== */
+.stats-server-title {
+  font-size: 14px;
+  font-weight: 800;
+  color: #40ccdd;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-top: 12px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: rgba(64, 204, 221, 0.1);
+  border: 1px solid rgba(64, 204, 221, 0.25);
+  text-align: center;
+}
+
+.stats-rooms {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.stat-room {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  font-size: 13px;
+}
+
+.stat-room-name {
+  font-weight: 700;
+  color: #fff;
+  white-space: nowrap;
+}
+
+.stat-room-players {
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 12px;
+  white-space: nowrap;
+}
+

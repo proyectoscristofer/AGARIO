@@ -13,6 +13,19 @@ const auth = require('./auth');
 const app = express();
 const server = http.createServer(app);
 
+// Tiempo de arranque del servidor (para el uptime)
+const serverStartTime = Date.now();
+function formatUptime(sec) {
+  const d = Math.floor(sec / 86400);
+  const h = Math.floor((sec % 86400) / 3600);
+  const m = Math.floor((sec % 3600) / 60);
+  const s = Math.floor(sec % 60);
+  if (d > 0) return d + 'd ' + h + 'h ' + m + 'm';
+  if (h > 0) return h + 'h ' + m + 'm ' + s + 's';
+  if (m > 0) return m + 'm ' + s + 's';
+  return s + 's';
+}
+
 // Registrar errores fatales ANTES de morir: así Cloud Run muestra la razón
 // exacta del cierre en los logs (usado por el inspector de procesos).
 process.on('uncaughtException', (err) => {
@@ -597,10 +610,58 @@ io.on('connection', (socket) => {
                         // Obtener estadísticas del servidor (solo admin)
                         socket.on('adminGetStats', async (cb) => {
                           if (!socket.data.isAdmin) return;
-                          const res = await auth.getServerStats();
-                          if (typeof cb === 'function') cb(res);
-                          else socket.emit('adminStats', res);
-                        });
+                                                  const t0 = Date.now();
+                                                  const res = await auth.getServerStats();
+                                                  if (res && res.ok) {
+                                                    // Añadir estadísticas del servidor en tiempo real
+                                                    const mem = process.memoryUsage();
+                                                    const mb = (b) => +(b / 1024 / 1024).toFixed(1);
+                                                    let socketsOnline = 0;
+                                                    for (const s of io.of('/').sockets.values()) socketsOnline++;
+                                                    let playersOnline = 0;
+                                                    let botsOnline = 0;
+                                                    let cellsTotal = 0;
+                                                    const roomsInfo = {};
+                                                    for (const [roomId, g] of Object.entries(rooms)) {
+                                                      const humans = g.countHumans();
+                                                      playersOnline += humans;
+                                                      let bots = 0;
+                                                      for (const p of g.players.values()) {
+                                                        if (p.isBot) bots++;
+                                                        cellsTotal += p.cells.length;
+                                                      }
+                                                      botsOnline += bots;
+                                                      const z = g.zone;
+                                                      const m = g.match;
+                                                      const l = g.lobby;
+                                                      roomsInfo[roomId] = {
+                                                        players: humans,
+                                                        bots,
+                                                        active: !!(z && z.active && m && m.active),
+                                                        lobbyOpen: !!(l && l.open),
+                                                        remaining: (z && z.active && m && m.active) ? Math.max(0, Math.round((z.duration - (Date.now() - z.startTime)) / 1000)) : 0
+                                                      };
+                                                    }
+                                                    res.stats.server = {
+                                                      uptimeSec: Math.round(process.uptime()),
+                                                      uptime: formatUptime(process.uptime()),
+                                                      rssMB: mb(mem.rss),
+                                                      heapMB: mb(mem.heapUsed),
+                                                      externalMB: mb(mem.external),
+                                                      sockets: socketsOnline,
+                                                      playersOnline,
+                                                      botsOnline,
+                                                      cells: cellsTotal,
+                                                      rooms: roomsInfo,
+                                                      tickMs: CONFIG.TICK_MS,
+                                                      nodeVersion: process.version,
+                                                      startedAt: serverStartTime,
+                                                      latencyMs: Date.now() - t0
+                                                    };
+                                                  }
+                                                  if (typeof cb === 'function') cb(res);
+                                                  else socket.emit('adminStats', res);
+                                                });
 
     socket.on('join', async (data) => {
       const name = (data && data.name ? String(data.name) : 'Anónimo').slice(0, 16);

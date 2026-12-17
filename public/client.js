@@ -4152,9 +4152,32 @@ function renderAdminStats(data) {
     { icon: '💵', label: 'USDT acreditados', value: formatMoney(s.totalUsdtPaid) + ' USDT' },
     { icon: '🕐', label: 'Última recarga', value: lastDate }
   ];
+  // Estadísticas del servidor en tiempo real
+  let serverHtml = '';
+  if (s.server) {
+    const sv = s.server;
+    const roomsHtml = Object.entries(sv.rooms || {}).map(([id, r]) => {
+      const status = r.active ? '🟢' : (r.lobbyOpen ? '🟡' : '⚪');
+      const timeLeft = r.active ? ' · ' + r.remaining + 's' : (r.lobbyOpen ? ' · lobby' : '');
+      return '<div class="stat-room"><span class="stat-room-name">' + status + ' ' + id.toUpperCase() + '</span><span class="stat-room-players">' + r.players + ' 👤' + (r.bots ? ' +' + r.bots + ' 🤖' : '') + timeLeft + '</span></div>';
+    }).join('');
+    serverHtml = '<div class="stats-server-title">🖥️ Servidor</div>' +
+      '<div class="stats-grid">' +
+      '<div class="stat-card"><div class="stat-icon">📡</div><div class="stat-value">' + (sv.latencyMs !== undefined ? sv.latencyMs + ' ms' : '—') + '</div><div class="stat-label">Latencia</div></div>' +
+      '<div class="stat-card"><div class="stat-icon">🟢</div><div class="stat-value">' + sv.playersOnline + '</div><div class="stat-label">Jugadores en línea</div></div>' +
+      '<div class="stat-card"><div class="stat-icon">🤖</div><div class="stat-value">' + sv.botsOnline + '</div><div class="stat-label">Bots activos</div></div>' +
+      '<div class="stat-card"><div class="stat-icon">🔌</div><div class="stat-value">' + sv.sockets + '</div><div class="stat-label">Conexiones</div></div>' +
+      '<div class="stat-card"><div class="stat-icon">⏱️</div><div class="stat-value">' + sv.uptime + '</div><div class="stat-label">Tiempo activo</div></div>' +
+      '<div class="stat-card"><div class="stat-icon">🧠</div><div class="stat-value">' + sv.rssMB + ' MB</div><div class="stat-label">Memoria (RSS)</div></div>' +
+      '<div class="stat-card"><div class="stat-icon">💾</div><div class="stat-value">' + sv.heapMB + ' MB</div><div class="stat-label">Heap usado</div></div>' +
+      '<div class="stat-card"><div class="stat-icon">🟰</div><div class="stat-value">' + sv.cells + '</div><div class="stat-label">Células totales</div></div>' +
+      '</div>' +
+      '<div class="stats-server-title">🏟️ Salas</div>' +
+      '<div class="stats-rooms">' + roomsHtml + '</div>';
+  }
   adminStatsContent.innerHTML = '<div class="stats-grid">' + cards.map((c) =>
     '<div class="stat-card"><div class="stat-icon">' + c.icon + '</div><div class="stat-value">' + c.value + '</div><div class="stat-label">' + c.label + '</div></div>'
-  ).join('') + '</div>';
+  ).join('') + '</div>' + serverHtml;
 }
 
 // Abrir panel de estadísticas (solo admin)
