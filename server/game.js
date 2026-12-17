@@ -541,7 +541,13 @@ class Game {
         this.match.deadPlayers = new Set();
               this.match.exitedPlayers = new Set();
               this.match.respawned = new Set();
-            }
+                    // Revivir bots muertos de la ronda anterior (mismos nombres)
+                    for (const [id, p] of this.players) {
+                      if (p.isBot && (!p.alive || p.cells.length === 0)) {
+                        this.respawnBot(p, now);
+                      }
+                    }
+                  }
 
       // Terminar la partida actual (se llama cuando solo queda un jugador
       // o cuando se acaba el tiempo). La sala se vuelve a abrir.
@@ -552,14 +558,15 @@ class Game {
         // Limpiar jugadores muertos (los que murieron comidos).
         // Los que salieron por puerta o ganaron (exited) se conservan
         // para que index.js pueda acreditarles el dinero recolectado.
-        for (const [id, p] of this.players) {
-          if (p.cells.length === 0 && !p.exited) this.players.delete(id);
-        }
-        // Reiniciar el lobby: la sala se vuelve a abrir para la próxima ronda
-        this.lobby.open = false;
-        this.lobby.closed = false;
-        this.lobby.startTime = 0;
-      }
+              // Los bots muertos se conservan: reaparecen en la siguiente ronda.
+              for (const [id, p] of this.players) {
+                if (p.cells.length === 0 && !p.exited && !p.isBot) this.players.delete(id);
+              }
+              // Reiniciar el lobby: la sala se vuelve a abrir para la próxima ronda
+              this.lobby.open = false;
+              this.lobby.closed = false;
+              this.lobby.startTime = 0;
+            }
 
       // ¿Puede un jugador entrar a esta sala?
       // No puede si ya hay una partida en curso y el jugador murió en ella.
@@ -662,33 +669,37 @@ class Game {
 
         // Asegurar que haya exactamente `count` bots en la sala.
         // Los bots simulan jugadores reales (nombres humanos, colores aleatorios).
-        ensureBots(count) {
-          // Contar bots actuales
-          let botCount = 0;
-          for (const p of this.players.values()) {
-            if (p.isBot) botCount++;
-          }
-          // Eliminar bots de más
-          if (botCount > count) {
-            let toRemove = botCount - count;
-            for (const [id, p] of this.players) {
-              if (p.isBot && toRemove > 0) {
-                this.players.delete(id);
-                toRemove--;
-              }
-            }
-          }
-          // Agregar bots faltantes
-          const BOT_NAMES = ['Carlos', 'María', 'José', 'Ana', 'Luis', 'Pedro', 'Lucía', 'Miguel', 'Sofía', 'Diego'];
-          let added = 0;
-          for (let i = 0; i < count - botCount; i++) {
-            const p = this.randomPos();
-            const name = BOT_NAMES[Math.floor(Math.random() * BOT_NAMES.length)] + ' ' + randInt(1, 99);
-            const bot = new Bot('bot_' + Date.now() + '_' + i, name, randInt(0, CONFIG.SKINS.length - 1));
-            const mass = rand(CONFIG.BOT_MIN_MASS, CONFIG.BOT_MAX_MASS);
-            const cell = new Cell(bot, p.x, p.y, mass);
-            bot.cells.push(cell);
-            bot.lastMass = mass;
+                // IMPORTANTE: los bots son FIJOS. Si uno muere, reaparece con el mismo
+                // nombre (respawnBot). No se crean bots nuevos para reemplazarlos.
+                ensureBots(count) {
+                  // Contar bots actuales (vivos o muertos, todos cuentan)
+                  let botCount = 0;
+                  for (const p of this.players.values()) {
+                    if (p.isBot) botCount++;
+                  }
+                  // Eliminar bots de más (solo si hay más del máximo permitido)
+                  if (botCount > count) {
+                    let toRemove = botCount - count;
+                    for (const [id, p] of this.players) {
+                      if (p.isBot && toRemove > 0) {
+                        this.players.delete(id);
+                        toRemove--;
+                      }
+                    }
+                  }
+                  // Agregar bots faltantes SOLO si la sala está vacía de bots
+                  // (primera creación). Los bots muertos NO se reemplazan: reaparecen.
+                  if (botCount === 0) {
+                    const BOT_NAMES = ['Carlos', 'María', 'José', 'Ana', 'Luis', 'Pedro', 'Lucía', 'Miguel', 'Sofía', 'Diego'];
+                    let added = 0;
+                    for (let i = 0; i < count; i++) {
+                      const p = this.randomPos();
+                      const name = BOT_NAMES[Math.floor(Math.random() * BOT_NAMES.length)] + ' ' + randInt(1, 99);
+                      const bot = new Bot('bot_' + Date.now() + '_' + i, name, randInt(0, CONFIG.SKINS.length - 1));
+                      const mass = rand(CONFIG.BOT_MIN_MASS, CONFIG.BOT_MAX_MASS);
+                      const cell = new Cell(bot, p.x, p.y, mass);
+                      bot.cells.push(cell);
+                      bot.lastMass = mass;
                       // El bot vale la entrada de la sala (ej. 10 BS en bs-10).
                       // Si el bot come a otros jugadores, acumula su dinero en moneyEarned.
                       bot.entryFee = this.entryFee || 0;
@@ -697,7 +708,8 @@ class Game {
                       added++;
                     }
                     if (added > 0) console.log('[BOTS] Asegurados', count, 'bots en la sala');
-        }
+                  }
+                }
 
   // ---------- Spawn ----------
   randomPos() {
