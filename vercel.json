@@ -10,13 +10,6 @@
     {
       "source": "/(.*)",
       "destination": "/index.html"
-    },
-    {
-      "source": "/(.*)",
-      "destination": {
-        "type": "service",
-        "service": "agario-server"
-      }
     }
   ],
   "headers": [
@@ -38,11 +31,5 @@
         }
       ]
     }
-  ],
-  "services": {
-    "agario-server": {
-      "root": ".",
-      "buildCommand": "npm install"
-    }
-  }
+  ]
 }
