@@ -7,6 +7,8 @@ const { sendPasswordResetEmail } = require('./mailer');
 
 const USERS_COLLECTION = 'users';
 const RESET_TOKENS_COLLECTION = 'reset_tokens';
+const PAYMENT_METHODS_COLLECTION = 'payment_methods';
+const PERFORMANCE_COLLECTION = 'performance';
 
 // Usuarios administradores (pueden aprobar recargas)
 const ADMIN_USERNAMES = ['admin', 'cristofer'];
@@ -535,4 +537,156 @@ async function getCryptoRecharges(username) {
   }
 }
 
-module.exports = { register, login, googleLogin, updateBestScore, getBalance, addBalance, requestRecharge, getRecharges, approveRecharge, rejectRecharge, getPendingRecharges, requestPasswordReset, validateResetToken, resetPassword, createCryptoRecharge, confirmCryptoRecharge, getCryptoRecharges, saveHudLayout, getHudLayout };
+// ---------- Métodos de pago (gestionados por admin) ----------
+// Se guardan en un único documento 'config' en la colección payment_methods.
+// Cada método: { id, type, name, details: {...}, active, createdAt }
+
+async function getPaymentMethods() {
+  if (!db) return { list: [] };
+  try {
+    const doc = await db.collection(PAYMENT_METHODS_COLLECTION).doc('config').get();
+    if (!doc.exists) {
+      return { list: [] };
+    }
+    const data = doc.data();
+    return { list: Array.isArray(data.methods) ? data.methods : [] };
+  } catch (e) {
+    console.error('[AUTH] Error obteniendo métodos de pago:', e);
+    return { list: [] };
+  }
+}
+
+async function savePaymentMethods(methods) {
+  if (!db) return dbUnavailable();
+  try {
+    const clean = (Array.isArray(methods) ? methods : []).map((m) => ({
+      id: String(m.id || '').slice(0, 40),
+      type: String(m.type || 'bs').slice(0, 10),
+      name: String(m.name || '').slice(0, 40),
+      details: (m.details && typeof m.details === 'object') ? m.details : {},
+      active: m.active !== false,
+      createdAt: Number(m.createdAt) || Date.now()
+    }));
+    await db.collection(PAYMENT_METHODS_COLLECTION).doc('config').set({
+      methods: clean,
+      updatedAt: Date.now()
+    });
+    return { ok: true, list: clean };
+  } catch (e) {
+    console.error('[AUTH] Error guardando métodos de pago:', e);
+    return { ok: false, error: 'Error del servidor al guardar métodos de pago' };
+  }
+}
+
+// ---------- Cuenta de rendimiento (dinero que los bots y la zona roja
+// le quitan a jugadores reales) ----------
+// Se persiste en Firestore para que no se pierda al reiniciar el servidor.
+
+async function getPerformanceAccount() {
+  if (!db) return { ok: false, error: 'Base de datos no disponible' };
+  try {
+    const doc = await db.collection(PERFORMANCE_COLLECTION).doc('account').get();
+    const d = doc.exists ? doc.data() : {};
+    return {
+      ok: true,
+      account: {
+        bs: Math.round((d.bs || 0) * 100) / 100,
+        usdt: Math.round((d.usdt || 0) * 100) / 100,
+        byBotsBs: Math.round((d.byBotsBs || 0) * 100) / 100,
+        byBotsUsdt: Math.round((d.byBotsUsdt || 0) * 100) / 100,
+        byZoneBs: Math.round((d.byZoneBs || 0) * 100) / 100,
+        byZoneUsdt: Math.round((d.byZoneUsdt || 0) * 100) / 100,
+        botKills: d.botKills || 0,
+        zoneKills: d.zoneKills || 0,
+        updatedAt: d.updatedAt || 0
+      }
+    };
+  } catch (e) {
+    console.error('[AUTH] Error obteniendo cuenta de rendimiento:', e);
+    return { ok: false, error: 'Error obteniendo cuenta de rendimiento' };
+  }
+}
+
+// Sumar dinero a la cuenta de rendimiento.
+// kind: 'bot' (un bot comió a un jugador real) o 'zone' (zona roja mató a un jugador real)
+async function addPerformance(username, kind, bsAmount, usdtAmount) {
+  if (!db) return;
+  bsAmount = Math.round((Number(bsAmount) || 0) * 100) / 100;
+  usdtAmount = Math.round((Number(usdtAmount) || 0) * 100) / 100;
+  if (bsAmount <= 0 && usdtAmount <= 0) return;
+  try {
+    const ref = db.collection(PERFORMANCE_COLLECTION).doc('account');
+    const doc = await ref.get();
+    const d = doc.exists ? doc.data() : {};
+    const update = {
+      bs: Math.round(((d.bs || 0) + bsAmount) * 100) / 100,
+      usdt: Math.round(((d.usdt || 0) + usdtAmount) * 100) / 100,
+      updatedAt: Date.now()
+    };
+    if (kind === 'bot') {
+      update.byBotsBs = Math.round(((d.byBotsBs || 0) + bsAmount) * 100) / 100;
+      update.byBotsUsdt = Math.round(((d.byBotsUsdt || 0) + usdtAmount) * 100) / 100;
+      update.botKills = (d.botKills || 0) + 1;
+    } else if (kind === 'zone') {
+      update.byZoneBs = Math.round(((d.byZoneBs || 0) + bsAmount) * 100) / 100;
+      update.byZoneUsdt = Math.round(((d.byZoneUsdt || 0) + usdtAmount) * 100) / 100;
+      update.zoneKills = (d.zoneKills || 0) + 1;
+    }
+    await ref.set(update, { merge: true });
+  } catch (e) {
+    console.error('[AUTH] Error actualizando cuenta de rendimiento:', e);
+  }
+}
+
+module.exports = { register, login, googleLogin, updateBestScore, getBalance, addBalance, requestRecharge, getRecharges, approveRecharge, rejectRecharge, getPendingRecharges, requestPasswordReset, validateResetToken, resetPassword, createCryptoRecharge, confirmCryptoRecharge, getCryptoRecharges, saveHudLayout, getHudLayout, getPaymentMethods, savePaymentMethods, getServerStats, getPerformanceAccount, addPerformance };
+
+// ---------- Estadísticas del servidor (panel admin) ----------
+// Cuenta usuarios, recargas y calcula totales para el panel de administración.
+async function getServerStats() {
+  if (!db) return { ok: false, error: 'Base de datos no disponible' };
+  const stats = {
+    users: 0,
+    recharges: 0,
+    pendingRecharges: 0,
+    approvedRecharges: 0,
+    rejectedRecharges: 0,
+    totalBsRecharged: 0,
+    totalUsdtRecharged: 0,
+    totalBsPaid: 0, // Bs acreditados por recargas aprobadas
+    totalUsdtPaid: 0,
+    lastRechargeAt: 0
+  };
+  try {
+    // Contar usuarios
+    const usersSnap = await db.collection(USERS_COLLECTION).limit(1000).get();
+    stats.users = usersSnap.size;
+
+    // Contar recargas Bs
+    const recSnap = await db.collection(RECHARGES_COLLECTION).limit(2000).get();
+    recSnap.forEach((d) => {
+      const r = d.data();
+      stats.recharges++;
+      if (r.status === 'pending') stats.pendingRecharges++;
+      else if (r.status === 'approved') {
+        stats.approvedRecharges++;
+        stats.totalBsPaid += (r.amount || 0);
+      }
+      else if (r.status === 'rejected') stats.rejectedRecharges++;
+      if (r.createdAt && r.createdAt > stats.lastRechargeAt) stats.lastRechargeAt = r.createdAt;
+    });
+
+    // Contar recargas cripto
+    const cryptoSnap = await db.collection(CRYPTO_RECHARGES_COLLECTION).limit(2000).get();
+    cryptoSnap.forEach((d) => {
+      const r = d.data();
+      if (r.status === 'approved') {
+        stats.totalUsdtPaid += (r.amount || 0);
+      }
+    });
+
+    return { ok: true, stats };
+  } catch (e) {
+    console.error('[AUTH] Error obteniendo estadísticas:', e);
+    return { ok: false, error: 'Error obteniendo estadísticas' };
+  }
+}

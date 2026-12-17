@@ -4201,6 +4201,56 @@ if (adminStatsBack) {
   });
 }
 
+// ---------- Panel de rendimiento (admin) ----------
+// Muestra el dinero que los bots y la zona roja le quitaron a jugadores reales.
+const adminPerformanceBtn = document.getElementById('admin-performance-btn');
+const adminPerformancePanel = document.getElementById('admin-performance-panel');
+const adminPerformanceContent = document.getElementById('admin-performance-content');
+
+function renderAdminPerformance(data) {
+  if (!adminPerformanceContent) return;
+  if (!data || !data.ok || !data.account) {
+    adminPerformanceContent.innerHTML = '<div style="color:#ff6b6b;text-align:center">Error al cargar rendimiento</div>';
+    return;
+  }
+  const a = data.account;
+  const lastUpdate = a.updatedAt ? new Date(a.updatedAt).toLocaleString('es-VE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '—';
+  const cards = [
+    { icon: '🇻🇪', label: 'Total Bs. acumulados', value: formatMoney(a.bs) + ' Bs' },
+    { icon: '💵', label: 'Total USDT acumulados', value: formatMoney(a.usdt) + ' USDT' },
+    { icon: '🤖', label: 'Bots: Bs. ganados', value: formatMoney(a.byBotsBs) + ' Bs' },
+    { icon: '🤖', label: 'Bots: USDT ganados', value: formatMoney(a.byBotsUsdt) + ' USDT' },
+    { icon: '🔴', label: 'Zona roja: Bs. ganados', value: formatMoney(a.byZoneBs) + ' Bs' },
+    { icon: '🔴', label: 'Zona roja: USDT ganados', value: formatMoney(a.byZoneUsdt) + ' USDT' },
+    { icon: '🤖', label: 'Jugadores comidos por bots', value: a.botKills },
+    { icon: '🔴', label: 'Jugadores muertos por zona', value: a.zoneKills },
+    { icon: '🕐', label: 'Última actualización', value: lastUpdate }
+  ];
+  adminPerformanceContent.innerHTML = '<div class="stats-grid">' + cards.map((c) =>
+    '<div class="stat-card"><div class="stat-icon">' + c.icon + '</div><div class="stat-value">' + c.value + '</div><div class="stat-label">' + c.label + '</div></div>'
+  ).join('') + '</div>';
+}
+
+// Abrir panel de rendimiento (solo admin)
+if (adminPerformanceBtn) {
+  adminPerformanceBtn.addEventListener('click', () => {
+    if (!isAdmin) return;
+    document.getElementById('admin-panel').classList.add('hidden');
+    adminPerformancePanel.classList.remove('hidden');
+    adminPerformanceContent.innerHTML = '<div style="color:rgba(255,255,255,0.5);text-align:center">Cargando rendimiento...</div>';
+    socket.emit('adminGetPerformance', (res) => renderAdminPerformance(res));
+  });
+}
+
+// Volver desde el panel de rendimiento
+const adminPerformanceBack = document.getElementById('admin-performance-back');
+if (adminPerformanceBack) {
+  adminPerformanceBack.addEventListener('click', () => {
+    adminPerformancePanel.classList.add('hidden');
+    document.getElementById('admin-panel').classList.remove('hidden');
+  });
+}
+
 // Recibir el saldo de la cuenta (BS y USDT) — se muestra en el modal de recarga y en la barra superior
 socket.on('balance', (data) => {
   if (!data) return;

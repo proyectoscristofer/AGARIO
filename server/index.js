@@ -376,7 +376,7 @@ setInterval(() => {
                       // El dinero del muerto = su entrada + todo lo que recolectó.
                       // Se acumula en moneyEarned del killer (no se acredita al
                       // instante) para evitar doble pago al salir/ganar.
-                                                                  if (player.entryFee > 0 && player.killerId) {
+                                                                  if ((player.entryFee > 0 || player.moneyEarned > 0) && player.killerId) {
                                                                     const killer = g.players.get(player.killerId);
                                                                     if (killer && killer.username !== player.username) {
                                                                       // Determinar la moneda según la sala
@@ -387,11 +387,25 @@ setInterval(() => {
                                                                         // El bot acumula el dinero del jugador que comió
                                                                         killer.moneyEarned = (killer.moneyEarned || 0) + total;
                                                                         console.log('Bot', killer.name, 'comió a', player.username || player.name, 'y acumula +', total, isBs ? 'BS' : 'USDT');
+                                                                        // El dinero que el bot le quitó al jugador real se suma a la
+                                                                        // cuenta de rendimiento (solo si el muerto es jugador real).
+                                                                        auth.addPerformance('bot', player.username, isBs ? total : 0, isBs ? 0 : total);
                                                                       } else if (killer.username) {
                                                                         // El jugador acumula el dinero del comido (se acredita al salir/ganar)
                                                                         killer.moneyEarned = (killer.moneyEarned || 0) + total;
                                                                         console.log('Acumulado:', player.username || player.name, '->', killer.username, '+', total, isBs ? 'BS' : 'USDT');
                                                                       }
+                                                                    }
+                                                                  }
+                                                                  // Si el jugador real murió por la ZONA ROJA (sin killer y sin salir
+                                                                  // por puerta), el dinero que llevaba se pierde: se suma a la cuenta
+                                                                  // de rendimiento.
+                                                                  if (!player.killerId && !player.exited && !player.isBot) {
+                                                                    const isBs = g === rooms['bs-10'] || g === rooms['bs-50'] || g === rooms['bs-500'];
+                                                                    const total = (player.entryFee || 0) + (player.moneyEarned || 0);
+                                                                    if (total > 0) {
+                                                                      auth.addPerformance('zone', player.username, isBs ? total : 0, isBs ? 0 : total);
+                                                                      console.log('Zona roja mató a', player.username || player.name, '+', total, isBs ? 'BS' : 'USDT');
                                                                     }
                                                                   }
                                             // Si el jugador salió por una puerta o ganó, acreditar el dinero
@@ -662,6 +676,15 @@ io.on('connection', (socket) => {
                                                   if (typeof cb === 'function') cb(res);
                                                   else socket.emit('adminStats', res);
                                                 });
+
+                        // Obtener la cuenta de rendimiento (solo admin):
+                        // dinero que los bots y la zona roja le quitaron a jugadores reales.
+                        socket.on('adminGetPerformance', async (cb) => {
+                          if (!socket.data.isAdmin) return;
+                          const res = await auth.getPerformanceAccount();
+                          if (typeof cb === 'function') cb(res);
+                          else socket.emit('adminPerformance', res);
+                        });
 
     socket.on('join', async (data) => {
       const name = (data && data.name ? String(data.name) : 'Anónimo').slice(0, 16);
