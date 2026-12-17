@@ -15,9 +15,12 @@ const CONFIG = {
   POWERUP_COUNT: 10, // power-ups en el mapa
 
   // Lobby / sala
-  MAX_PLAYERS_PER_ROOM: 15, // máximo de jugadores humanos por sala
+    MAX_PLAYERS_PER_ROOM: 12, // máximo de jugadores humanos por sala
   LOBBY_DURATION: 3 * 60 * 1000, // 3 minutos para entrar antes de cerrar la entrada
   REJOIN_COOLDOWN: 2 * 60 * 1000, // 2 minutos de espera para volver a entrar a la misma sala
+
+    // Puerta de salida
+    EXIT_COOLDOWN_MS: 20000, // enfriamiento (ms) para poder volver a usar la puerta tras cancelar
 
   // Power-ups
   POWERUP_RADIUS: 16,
@@ -45,7 +48,7 @@ const CONFIG = {
   MIN_MASS: 10,
   MAX_MASS: 22500,
   MAX_CELLS: 16,
-  BASE_SPEED: 6.0, // velocidad base (px por tick)
+  BASE_SPEED: 12.0, // velocidad base (px por tick)
   SPEED_DECAY: 0.3, // exponente de reducción de velocidad con la masa
   EJECT_MASS: 13,
   EJECT_SPEED: 8,

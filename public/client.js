@@ -596,8 +596,9 @@ socket.on('died', (data) => {
     exitConfirmNo.addEventListener('click', () => {
       document.getElementById('exit-confirm-screen').classList.add('hidden');
       socket.emit('cancelExit');
-    });
-  }
+        showToast('🚪 Puerta en enfriamiento: 20s para poder salir', 2000);
+      });
+    }
 
 // Partida reanudada tras una desconexión
 socket.on('resumed', (data) => {

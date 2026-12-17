@@ -1097,24 +1097,27 @@ class Game {
                                   if (player.isBot) continue;
                                   // Si ya está esperando confirmación, ignorar el contacto repetido
                                   if (player.pendingExit) continue;
-                                  for (const cell of player.cells) {
-                                    for (const door of ex.doors) {
-                                      const dx = cell.x - door.x;
-                                      const dy = cell.y - door.y;
-                                      if (Math.sqrt(dx * dx + dy * dy) < cell.radius + door.r) {
-                                        // No salir aún: marcar esperando confirmación.
-                                        // El dinero que ganaría = entrada + lo recolectado.
-                                        player.pendingExit = {
-                                          money: (player.entryFee || 0) + (player.moneyEarned || 0),
-                                          doorId: door.id
-                                        };
-                                        player.exitPrompted = false; // para emitir el prompt una vez
-                                        break;
-                                      }
-                                    }
-                                    if (player.cells.length === 0) break;
-                                  }
-                                }
+                                                  // Enfriamiento de 20s tras cancelar la salida:
+                                                  // no se puede pedir salir de nuevo hasta que pase.
+                                                  if (player.exitCooldown && now < player.exitCooldown) continue;
+                                                  for (const cell of player.cells) {
+                                                    for (const door of ex.doors) {
+                                                      const dx = cell.x - door.x;
+                                                      const dy = cell.y - door.y;
+                                                      if (Math.sqrt(dx * dx + dy * dy) < cell.radius + door.r) {
+                                                        // No salir aún: marcar esperando confirmación.
+                                                        // El dinero que ganaría = entrada + lo recolectado.
+                                                        player.pendingExit = {
+                                                          money: (player.entryFee || 0) + (player.moneyEarned || 0),
+                                                          doorId: door.id
+                                                        };
+                                                        player.exitPrompted = false; // para emitir el prompt una vez
+                                                        break;
+                                                      }
+                                                    }
+                                                    if (player.cells.length === 0) break;
+                                                  }
+                                                }
 
                                 // Si solo queda un jugador vivo (humano o bot), se acaba la partida:
                                 // ese jugador gana (sale con todo el dinero recolectado).
@@ -1171,6 +1174,8 @@ class Game {
                                                                                               // Buscar la puerta por id
                                                                                               const door = this.exits.doors.find((d) => d.id === player.pendingExit.doorId) || null;
                                                                                               player.pendingExit = null;
+                                                                                              player.exitPrompted = false;
+                                                                                              player.exitCooldown = 0; // limpiar enfriamiento
                                                                                               this.exitPlayer(player, door);
                                                                                             }
 
@@ -1179,6 +1184,8 @@ class Game {
                                                                                               if (!player) return;
                                                                                               player.pendingExit = null;
                                                                                               player.exitPrompted = false;
+                                                                                              // Enfriamiento de 20s: no puede pedir salir de nuevo
+                                                                                              player.exitCooldown = Date.now() + CONFIG.EXIT_COOLDOWN_MS;
                                                                                             }
 
                                                                             // ---------- Movimiento ----------
