@@ -16,10 +16,10 @@
 </head>
 <body>
   <!-- Fondo animado del menú (células flotantes) -->
-  <canvas id="menu-bg"></canvas>
+    <canvas id="menu-bg"></canvas>
 
-  <!-- Pantalla de inicio -->
-  <div id="menu">
+      <!-- Pantalla de inicio del juego AGAR.IO -->
+      <div id="menu">
       <!-- Barra superior: logo a la izquierda, cuenta/saldo/configuración a la derecha -->
       <div class="topbar">
         <h1 class="logo">AGAR<span>.IO-CASH</span></h1>
@@ -33,10 +33,10 @@
           </div>
               </div>
               <div class="topbar-right hidden">
-                <button id="recharge-top-btn" class="hidden" title="Recargar saldo">💳 <span class="btn-text">Recargar</span></button>
-                                    <button id="top-recharge-admin-btn" class="hidden" title="Administrar recargas">🛡️ <span class="btn-text">Recargas</span></button>
-                                    <button id="top-logout-btn" class="hidden" title="Cerrar sesión">🚪 <span class="btn-text">Salir</span></button>
-                                    <div id="gear-btn" class="hidden" title="Configuración">⚙️</div>
+                                            <button id="recharge-top-btn" class="hidden" title="Recargar saldo"><svg class="btn-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="3" stroke="currentColor" stroke-width="2"/><path d="M2 10h20" stroke="currentColor" stroke-width="2"/><path d="M6 15h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="btn-text">Recargar</span></button>
+                                                  <button id="top-recharge-admin-btn" class="hidden" title="Administrar recargas"><svg class="btn-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2l2.4 4.9 5.4.8-3.9 3.8.9 5.4-4.8-2.5-4.8 2.5.9-5.4L4.2 7.7l5.4-.8z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span class="btn-text">Recargas</span></button>
+                                                  <button id="top-logout-btn" class="hidden" title="Cerrar sesión"><svg class="btn-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 17l5-5-5-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M21 12H9" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="btn-text">Salir</span></button>
+                                                  <div id="gear-btn" class="hidden" title="Configuración"><svg class="btn-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" stroke="currentColor" stroke-width="1.5"/></svg></div>
               </div>
             </div>
         <p class="tagline">Come, crece y domina el mapa</p>
@@ -56,7 +56,7 @@
               </div>
               <a id="forgot-password-link" href="/reset-password.html">¿Olvidaste tu contraseña?</a>
                             <div class="auth-divider"><span>o</span></div>
-                            <button id="google-login-btn" class="google-btn">🔵 Iniciar con Google</button>
+                            <button id="google-login-btn" class="google-btn"><span class="google-logo"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3c-1.6 4.7-6.1 8-11.3 8-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34.5 6.1 29.5 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34.5 6.1 29.5 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg></span>Iniciar con Google</button>
                             <p id="auth-msg"></p>
               <div id="auth-loading" class="hidden">
                 <div class="auth-loading-bar"><div class="auth-loading-fill"></div></div>
@@ -65,32 +65,31 @@
             </div>
             <div id="auth-logged-in" class="hidden">
                                                   <!-- Botón para volver a entrar a PVP (visible cuando PVP está oculto) -->
-                                                  <button id="pvp-enter-btn" class="room-btn hidden">⚔️ PVP</button>
+                                                  <button id="pvp-enter-btn" class="room-btn hidden">PVP</button>
                                                                           <!-- Sección PVP: salas de juego -->
                                                                           <div id="pvp-section">
-                            <div class="box-title pvp-title">⚔️ PVP</div>
                             <!-- Selección de sala: BOLÍVARES o USDT -->
                             <div id="room-select" class="hidden">
-                                                          <button id="room-select-back" class="room-btn back-btn">← Volver</button>
-                              <button id="room-bs-btn" class="room-btn">🇻🇪 BOLÍVARES</button>
-                              <button id="room-usd-btn" class="room-btn">💵 USDT</button>
+                                                                                                            <button id="room-select-back" class="room-btn back-btn"><svg class="btn-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M19 12H5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M12 19l-7-7 7-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Volver</button>
+                                                                                <button id="room-bs-btn" class="room-btn"><svg class="btn-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20z" stroke="currentColor" stroke-width="1.8"/><path d="M12 6v12M15.5 9.5c-.5-1.5-2-2-3.5-2s-3 .5-3 2 1 1.8 3 2.2 3 .7 3 2.3-1.5 2.5-3 2.5-3-.5-3.5-2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>BOLÍVARES</button>
+                                                                                <button id="room-usd-btn" class="room-btn"><svg class="btn-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2" stroke="currentColor" stroke-width="1.8"/><path d="M2 10h20" stroke="currentColor" stroke-width="1.8"/><path d="M6 15h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>USDT</button>
                             </div>
                             <!-- Sub-salas de BOLÍVARES: 10 BS, 50 BS, 500 BS -->
                             <div id="subroom-bs" class="subroom-select hidden">
-                              <div class="box-title">🇻🇪 Sala BOLÍVARES</div>
+                                                                                <div class="box-title"><svg class="btn-icon title-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20z" stroke="#ffd43b" stroke-width="1.8"/><path d="M12 6v12M15.5 9.5c-.5-1.5-2-2-3.5-2s-3 .5-3 2 1 1.8 3 2.2 3 .7 3 2.3-1.5 2.5-3 2.5-3-.5-3.5-2" stroke="#ffd43b" stroke-width="1.8" stroke-linecap="round"/></svg>Sala BOLÍVARES</div>
                               <button id="subroom-bs-10" class="room-btn subroom-btn">10 BS</button>
                               <button id="subroom-bs-50" class="room-btn subroom-btn">50 BS</button>
                               <button id="subroom-bs-500" class="room-btn subroom-btn">500 BS</button>
-                              <button id="subroom-bs-back" class="room-btn back-btn">← Volver</button>
+                                                                                <button id="subroom-bs-back" class="room-btn back-btn"><svg class="btn-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M19 12H5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M12 19l-7-7 7-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Volver</button>
                             </div>
                             <!-- Sub-salas de USDT: 1$, 5$ -->
                             <div id="subroom-usd" class="subroom-select hidden">
-                              <div class="box-title">💵 Sala USDT</div>
+                                                                                <div class="box-title"><svg class="btn-icon title-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2" stroke="#4dabf7" stroke-width="1.8"/><path d="M2 10h20" stroke="#4dabf7" stroke-width="1.8"/><path d="M6 15h4" stroke="#4dabf7" stroke-width="1.8" stroke-linecap="round"/></svg>Sala USDT</div>
                               <button id="subroom-usd-1" class="room-btn subroom-btn">1$</button>
                               <button id="subroom-usd-5" class="room-btn subroom-btn">5$</button>
-                              <button id="subroom-usd-back" class="room-btn back-btn">← Volver</button>
+                                                                                <button id="subroom-usd-back" class="room-btn back-btn"><svg class="btn-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M19 12H5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M12 19l-7-7 7-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Volver</button>
                             </div>
-                            <button id="play-btn" class="hidden">▶ Jugar</button>
+                                                                              <button id="play-btn" class="hidden"><svg class="btn-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Jugar</button>
                           </div>
                                                       <!-- Sección Recargas (solo admin): administrar recargas -->
                                                       <div id="recharge-section" class="hidden">
@@ -100,8 +99,25 @@
                                                         <div id="admin-panel">
                                                                                                                   <div id="admin-recharges"></div>
                                                                                                                   <button id="admin-refresh" class="room-btn">🔄 Actualizar</button>
-                                                                                                                </div>
-                                                      </div>
+                                                                                                                                                                          <button id="admin-payment-methods-btn" class="room-btn">💳 Métodos de pago</button>
+                                                                                                                                                                                                                                  <button id="admin-stats-btn" class="room-btn">📊 Estadísticas</button>
+                                                                                                                                                                                                                                </div>
+                                                                                                                                                                        <!-- Gestión de métodos de pago (solo admin) -->
+                                                                                                                                                                        <div id="payment-methods-admin" class="hidden">
+                                                                                                                                                                          <div class="box-title">💳 Métodos de pago</div>
+                                                                                                                                                                          <div id="payment-methods-list"></div>
+                                                                                                                                                                          <button id="payment-methods-add" class="room-btn">➕ Agregar método</button>
+                                                                                                                                                                          <button id="payment-methods-save" class="room-btn">💾 Guardar cambios</button>
+                                                                                                                                                                          <button id="payment-methods-back" class="room-btn back-btn">← Volver</button>
+                                                                                                                                                                          <p id="payment-methods-msg"></p>
+                                                                                                                                                                        </div>
+                                                                                                                                                                        <!-- Panel de estadísticas (solo admin) -->
+                                                                                                                                                                        <div id="admin-stats-panel" class="hidden">
+                                                                                                                                                                          <div class="box-title">📊 Estadísticas del servidor</div>
+                                                                                                                                                                          <div id="admin-stats-content"></div>
+                                                                                                                                                                          <button id="admin-stats-back" class="room-btn back-btn">← Volver</button>
+                                                                                                                                                                        </div>
+                                                                                                                                                                      </div>
                                                     </div>
                                       </div>
                                     </div>
@@ -213,12 +229,9 @@
               <p id="recharge-msg"></p>
             </div>
             <div class="payment-info">
-              <div class="payment-title">💳 Pago móvil</div>
-              <p>Banco: <b id="pay-bank">Banesco</b></p>
-              <p>Teléfono: <b id="pay-phone">0412-0000000</b></p>
-              <p>Cédula: <b id="pay-id">V-00000000</b></p>
-              <p>Titular: <b id="pay-name">AGAR.IO-CASH</b></p>
-            </div>
+                          <div class="payment-title">💳 Datos de pago</div>
+                          <div id="payment-methods-box"><p style="color:rgba(255,255,255,0.5);font-size:12px">Cargando métodos de pago...</p></div>
+                        </div>
           </div>
           <!-- Sección de recargas (historial) -->
           <div class="box-title recharge-history-title">📋 Mis recargas</div>
@@ -285,41 +298,41 @@
         <span id="zone-warning" class="hidden">⚠️ ¡Fuera de la zona!</span>
       </div>
       <!-- Botón salir al menú -->
-      <div id="menu-btn" title="Salir al menú">🏠</div>
+      <div id="menu-btn" title="Salir al menú"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 9.5V21h14V9.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 21v-6h4v6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
       <!-- Botón de pantalla completa (iPhone) -->
-      <div id="fullscreen-btn" title="Pantalla completa">⛶</div>
+      <div id="fullscreen-btn" title="Pantalla completa"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M8 21H5a2 2 0 0 1-2-2v-3M16 21h3a2 2 0 0 0 2-2v-3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
       <!-- Botón guardar configuración HUD (solo visible en modo edición) -->
-      <div id="hud-save-btn" class="hidden" title="Guardar configuración del HUD">💾</div>
+      <div id="hud-save-btn" class="hidden" title="Guardar configuración del HUD"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M17 21v-8H7v8M7 3v5h8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
       <div id="leaderboard"></div>
       <div id="minimap-wrap"><canvas id="minimap"></canvas></div>
       <!-- Botones de zoom -->
       <div id="zoom-btns">
-        <div id="zoom-in-btn" title="Acercar">＋</div>
-        <div id="zoom-out-btn" title="Alejar">－</div>
+        <div id="zoom-in-btn" title="Acercar"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/><path d="M21 21l-4.3-4.3M8 11h6M11 8v6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div>
+        <div id="zoom-out-btn" title="Alejar"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/><path d="M21 21l-4.3-4.3M8 11h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div>
       </div>
       <!-- Botón de división (móvil) -->
       <div id="split-btn" title="Dividir (Espacio)">
-        <div id="split-icon">✂️</div>
+        <div id="split-icon"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3v18M5 8l7-5 7 5M5 16l7 5 7-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
       </div>
       <!-- Botón de turbo -->
       <div id="turbo-btn" title="Turbo (T): velocidad x2">
-        <div id="turbo-icon">⚡</div>
+        <div id="turbo-icon"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13 2L4.5 13.5H11L9.5 22 19 9.5h-6.5z"/></svg></div>
         <div id="turbo-cooldown"></div>
       </div>
       <!-- Botón del misil -->
       <div id="splitter-btn" title="Misil (F): divide a quien golpea">
-        <div id="splitter-icon">🚀</div>
+        <div id="splitter-icon"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 20c8-1 12-5 14-14-8 1-12 5-14 14z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M4 20l5-5M9 15l3-3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></div>
         <div id="splitter-status">0</div>
-        <div id="guided-icon" class="hidden" title="Misil teledirigido: divide en 5 partes">🚀</div>
+        <div id="guided-icon" class="hidden" title="Misil teledirigido: divide en 5 partes"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 20c8-1 12-5 14-14-8 1-12 5-14 14z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M4 20l5-5M9 15l3-3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="17" cy="7" r="2" stroke="currentColor" stroke-width="1.5"/></svg></div>
       </div>
       <!-- Botón de la telaraña (atrae a la célula impactada por 3s) -->
       <div id="web-btn" title="Telaraña (G): atrae a la célula impactada por 3 segundos">
-        <div id="web-icon">🕸️</div>
+        <div id="web-icon"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M12 10V4M12 14v6M10 12H4M14 12h6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M12 10l-4.2-4.2M12 10l4.2-4.2M12 14l-4.2 4.2M12 14l4.2 4.2" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg></div>
         <div id="web-status">0</div>
       </div>
       <!-- Botón del centinela (busca power-ups y los lleva al jugador) -->
       <div id="sentinel-btn" title="Centinela: busca power-ups y te los trae">
-        <div id="sentinel-icon">🛡️</div>
+        <div id="sentinel-icon"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8.5 12l2.5 2.5 4.5-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
               <div id="sentinel-cooldown" class="hidden">0</div>
             </div>
       <!-- Indicador de enfriamiento de fusión -->
@@ -330,10 +343,25 @@
   <div id="death-screen" class="hidden">
     <h2>Has sido comido</h2>
     <p id="death-score"></p>
-    <button id="respawn-btn">Reaparecer</button>
-  </div>
+      <button id="respawn-btn"><svg class="btn-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 4h5l1 1-4 4-3 1z" fill="currentColor"/><path d="M17 4h-5l-1 1 4 4 3 1z" fill="currentColor"/><path d="M3 21l6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M21 21l-6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Reaparecer</button>
+        <p id="respawn-cost" class="hidden"></p>
+        <button id="death-menu-btn" class="room-btn back-btn"><svg class="btn-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 9.5V21h14V9.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 21v-6h4v6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Menú principal</button>
+      </div>
 
-  <!-- Overlay: desconexión con botón de reanudar -->
+    <!-- Overlay: confirmación de salida por puerta -->
+    <div id="exit-confirm-screen" class="hidden">
+      <div class="exit-confirm-box">
+        <div class="exit-confirm-icon"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 17l5-5-5-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M21 12H9" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div>
+        <h2>¿Salir de la partida?</h2>
+        <p id="exit-confirm-text">Sal con el dinero recolectado.</p>
+        <div class="exit-confirm-btns">
+          <button id="exit-confirm-yes" class="room-btn"><svg class="btn-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 6L9 17l-5-5" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Sí, salir</button>
+          <button id="exit-confirm-no" class="room-btn back-btn"><svg class="btn-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>Seguir jugando</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Overlay: desconexión con botón de reanudar -->
   <div id="disconnect-screen" class="hidden">
     <h2>⚠️ Conexión perdida</h2>
     <p>Tu partida se guardó. Puedes reanudarla.</p>
@@ -357,7 +385,7 @@
       <p id="tips-text"></p>
       <div class="tips-dots" id="tips-dots"></div>
       <div class="tips-btns">
-        <button id="tips-skip" class="room-btn back-btn">Saltar</button>
+        <button id="tips-skip" class="room-btn back-btn">ENTRAR</button>
         <button id="tips-next" class="room-btn">Siguiente ▶</button>
       </div>
     </div>
