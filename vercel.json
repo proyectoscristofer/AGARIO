@@ -1,24 +1,48 @@
 {
   "version": 2,
-  "public": true,
   "cleanUrls": true,
   "trailingSlash": false,
   "rewrites": [
-    { "source": "/reset-password.html", "destination": "/reset-password.html" },
-    { "source": "/(.*)", "destination": "/index.html" }
+    {
+      "source": "/reset-password.html",
+      "destination": "/reset-password.html"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/(.*)",
+      "destination": {
+        "type": "service",
+        "service": "agario-server"
+      }
+    }
   ],
   "headers": [
     {
       "source": "/(.*)\\.js",
       "headers": [
-        { "key": "Cache-Control", "value": "no-cache" }
+        {
+          "key": "Cache-Control",
+          "value": "no-cache"
+        }
       ]
     },
     {
       "source": "/config.js",
       "headers": [
-        { "key": "Cache-Control", "value": "no-cache, no-store, must-revalidate" }
+        {
+          "key": "Cache-Control",
+          "value": "no-cache, no-store, must-revalidate"
+        }
       ]
     }
-  ]
+  ],
+  "services": {
+    "agario-server": {
+      "root": ".",
+      "buildCommand": "npm install"
+    }
+  }
 }
