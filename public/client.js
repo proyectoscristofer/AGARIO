@@ -370,9 +370,10 @@ socket.on('joined', (data) => {
   document.getElementById('menu').classList.add('hidden');
   document.getElementById('hud').classList.remove('hidden');
   document.getElementById('death-screen').classList.add('hidden');
-  document.getElementById('disconnect-screen').classList.add('hidden');
-  // El clic en "Jugar" es el gesto del usuario: activar audio y música
-  ensureAudio();
+    document.getElementById('victory-screen').classList.add('hidden');
+    document.getElementById('disconnect-screen').classList.add('hidden');
+    // El clic en "Jugar" es el gesto del usuario: activar audio y música
+    ensureAudio();
   startMusic();
   // En iOS Safari con varias pestañas, el fullscreen puede fallar: avisar
   setTimeout(() => {
@@ -573,9 +574,69 @@ socket.on('died', (data) => {
   }
 });
 
-  // ---------- Confirmación de salida por puerta ----------
-  // El servidor pide confirmación cuando el jugador toca una puerta de salida.
-  socket.on('exit_prompt', (data) => {
+  // ---------- Pantalla de victoria ----------
+    // El servidor notifica cuando un jugador comió a todos y la ronda terminó.
+    socket.on('game_over', (data) => {
+      game.alive = false;
+      game.playerCells = new Set();
+      renderCells.clear();
+      renderProjectiles.clear();
+      cellFx.clear();
+      hideJoystick();
+      stopLoop();
+      stopMusic();
+      document.getElementById('hud').classList.add('hidden');
+      document.getElementById('death-screen').classList.add('hidden');
+      document.getElementById('disconnect-screen').classList.add('hidden');
+
+      // Dinero recaudado (el del ganador)
+      const moneyEl = document.getElementById('victory-money');
+      const prize = (data && data.prize) || 0;
+      const currency = (data && data.currency) || 'Bs';
+      if (moneyEl) moneyEl.textContent = 'Dinero recaudado: ' + formatMoney(prize) + ' ' + currency;
+
+      // Clasificación de la partida
+      const listEl = document.getElementById('victory-leaderboard');
+      if (listEl) {
+        listEl.innerHTML = '';
+        const list = (data && data.leaderboard) || [];
+        list.forEach((entry, idx) => {
+          const row = document.createElement('div');
+          row.className = 'victory-row' + (entry.isWinner ? ' victory-row-winner' : '');
+          const isMe = currentUser && entry.username === currentUser;
+          const name = entry.isBot ? '🤖 ' + entry.name : (isMe ? '👤 ' + entry.name : '👤 ' + entry.name);
+          const money = formatMoney(entry.moneyEarned) + ' ' + currency;
+          row.innerHTML =
+            '<span class="victory-pos">' + (idx + 1) + '</span>' +
+            '<span class="victory-name">' + name + (entry.isWinner ? ' 🏆' : '') + '</span>' +
+            '<span class="victory-score">' + entry.score + '</span>' +
+            '<span class="victory-money-col">' + money + '</span>';
+          listEl.appendChild(row);
+        });
+        if (list.length === 0) listEl.innerHTML = '<div class="victory-row">Sin participantes</div>';
+      }
+
+      document.getElementById('victory-screen').classList.remove('hidden');
+      updateOrientation();
+      unlockOrientation();
+      exitFullscreen();
+
+      if (currentUser) socket.emit('getBalance', { username: currentUser });
+    });
+
+    // Botón "Menú principal" desde la pantalla de victoria
+    const victoryMenuBtn = document.getElementById('victory-menu-btn');
+    if (victoryMenuBtn) {
+      victoryMenuBtn.addEventListener('click', () => {
+        document.getElementById('victory-screen').classList.add('hidden');
+        document.getElementById('menu').classList.remove('hidden');
+        refreshRoomStates();
+      });
+    }
+
+    // ---------- Confirmación de salida por puerta ----------
+    // El servidor pide confirmación cuando el jugador toca una puerta de salida.
+    socket.on('exit_prompt', (data) => {
     const money = (data && data.money) || 0;
     const currency = (data && data.currency) || 'Bs';
     const text = document.getElementById('exit-confirm-text');

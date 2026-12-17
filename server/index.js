@@ -318,7 +318,26 @@ setInterval(() => {
 let lastTickAt = Date.now();
 setInterval(() => {
   try {
-    for (const g of Object.values(rooms)) g.update();
+    for (const g of Object.values(rooms)) {
+      g.update();
+      // Si la ronda terminó con un ganador humano y aún no se notificó,
+      // enviar la pantalla de victoria a todos los jugadores reales de la sala.
+      if (g.match && g.match.overEmitted === false) {
+        const result = g.getFinalResult();
+        if (result) {
+          g.match.overEmitted = true;
+                  // Determinar la moneda según la sala
+                  const isBs = g === rooms['bs-10'] || g === rooms['bs-50'] || g === rooms['bs-500'];
+                  result.currency = isBs ? 'Bs' : 'USDT';
+                  for (const p of g.players.values()) {
+                    if (!p.isBot && p.id) {
+                      io.to(p.id).emit('game_over', result);
+                    }
+                  }
+                  console.log('[GAME_OVER] sala terminó, ganador:', result.winner, 'premio:', result.prize);
+                }
+      }
+    }
     lastTickAt = Date.now();
   } catch (e) {
     console.error('[TICK] error en game.update():', e);
@@ -431,10 +450,15 @@ setInterval(() => {
                                                 break;
                                               }
                                             }
-                                            io.to(player.id).volatile.emit('died', { score: Math.floor(player.score), exited: !!player.exited, respawnFee, respawnCurrency });
-                                          }
-                                    continue;
-                                  }
+                                            // Si este jugador es el ganador de la ronda, NO mostrar la
+                                                                                        // pantalla de muerte: la de victoria se envía desde el tick.
+                                                                                        const isWinner = g.match && g.match.winner && g.match.winner.id === player.id;
+                                                                                        if (!isWinner) {
+                                                                                          io.to(player.id).volatile.emit('died', { score: Math.floor(player.score), exited: !!player.exited, respawnFee, respawnCurrency });
+                                                                                        }
+                                                                                      }
+                                                                                continue;
+                                                                              }
       try {
         const state = g.getStateFor(player);
         io.to(player.id).volatile.emit('state', state);

@@ -499,8 +499,11 @@ class Game {
                                       endTime: 0,          // timestamp del fin
                                                                           deadPlayers: new Set(), // usernames que murieron en esta partida
                                                                           exitedPlayers: new Set(), // usernames que salieron voluntariamente (no pueden volver)
-                                                                          respawned: new Set() // usernames que ya reaparecieron (máx 1 vez)
-                                                                        };
+                                                                                                              respawned: new Set(), // usernames que ya reaparecieron (máx 1 vez)
+                                                                                                              participants: new Map(), // id -> {name, username, isBot, entryFee, peakMass, moneyEarned} (snapshot final)
+                                                                                                              winner: null,            // jugador ganador (si un humano ganó la ronda)
+                                                                                                              overEmitted: false       // evita emitir game_over más de una vez por partida
+                                                                                                            };
 
                                     // ---------- Lobby ----------
                                     // Ventana de 3 minutos para que los jugadores entren.
@@ -550,6 +553,9 @@ class Game {
               this.match.deadPlayers = new Set();
                     this.match.exitedPlayers = new Set();
                     this.match.respawned = new Set();
+                                  this.match.participants = new Map();
+                                  this.match.winner = null;
+                                  this.match.overEmitted = false;
                     // Revivir bots muertos de la ronda anterior (mismos nombres)
                     for (const [id, p] of this.players) {
                       if (p.isBot && (!p.alive || p.cells.length === 0)) {
@@ -564,7 +570,12 @@ class Game {
         this.match.active = false;
         this.match.ended = true;
         this.match.endTime = now;
-        // Limpiar jugadores muertos (los que murieron comidos).
+                // Hacer un snapshot final de todos los que participaron en la ronda
+                // (incluye a los muertos y a los bots) ANTES de limpiarlos, para poder
+                // mostrar la clasificación completa en la pantalla de victoria.
+                this.trackParticipants();
+                // Terminar la partida: la sala se vuelve a abrir
+                      // Limpiar jugadores muertos (los que murieron comidos).
         // Los que salieron por puerta o ganaron (exited) se conservan
         // para que index.js pueda acreditarles el dinero recolectado.
               // Los bots muertos se conservan: reaparecen en la siguiente ronda.
@@ -951,9 +962,39 @@ class Game {
     // Reponer comida
     this.refillFood();
 
-    // Limpiar jugadores muertos
-    this.cleanupDead();
-  }
+    // Registrar la masa máxima de cada jugador para la clasificación final
+        this.trackParticipants();
+
+        // Limpiar jugadores muertos
+        this.cleanupDead();
+      }
+
+      // Registrar la participación y la masa máxima de cada jugador en la ronda.
+      // Se llama cada tick para capturar el pico de masa (incluye a los que mueren).
+      trackParticipants() {
+        if (!this.match || !this.match.active) return;
+        for (const player of this.players.values()) {
+          if (player.isBot && player.respawnCount > 1) continue; // solo la primera vida de cada bot
+          let entry = this.match.participants.get(player.id);
+          if (!entry) {
+            entry = {
+              id: player.id,
+              name: player.name,
+              username: player.username || null,
+              isBot: !!player.isBot,
+              entryFee: player.entryFee || 0,
+              peakMass: 0,
+              moneyEarned: player.moneyEarned || 0,
+              exited: !!player.exited
+            };
+            this.match.participants.set(player.id, entry);
+          }
+          const mass = player.totalMass || 0;
+          if (mass > entry.peakMass) entry.peakMass = mass;
+          entry.moneyEarned = player.moneyEarned || 0;
+          entry.exited = !!player.exited;
+        }
+      }
 
   // ---------- Zona segura (estilo Fortnite) ----------
   // La zona se encoge durante 10 minutos. Los jugadores fuera de la zona
@@ -1133,11 +1174,12 @@ class Game {
                                                                   // El último jugador gana la partida
                                                                   if (!lastAlive.isBot) {
                                                                     lastAlive.moneyEarned = (lastAlive.moneyEarned || 0) + (lastAlive.entryFee || 0);
-                                                                    this.exitPlayer(lastAlive, null);
-                                                                  }
-                                                                  // Terminar la partida: la sala se vuelve a abrir
-                                                                  this.endMatch(now);
-                                                                } else if (aliveTotal === 0 && this.match.active) {
+                                                                                                                                    this.match.winner = lastAlive; // hay ganador humano: mostrar pantalla de victoria
+                                                                                                                                    this.exitPlayer(lastAlive, null);
+                                                                                                                                  }
+                                                                                                                                  // Terminar la partida: la sala se vuelve a abrir
+                                                                                                                                  this.endMatch(now);
+                                                                                                                                } else if (aliveTotal === 0 && this.match.active) {
                                                                   // Todos murieron o salieron: terminar la partida
                                                                   this.endMatch(now);
                                                                 }
@@ -2439,6 +2481,39 @@ class Game {
     list.sort((a, b) => b.score - a.score);
     return list.slice(0, 10);
   }
-}
+
+    // Resultado final de la ronda (para la pantalla de victoria):
+    // la clasificación completa de todos los que participaron, ordenada por
+    // masa pico, con el dinero que cada uno llevó al final de la partida.
+    // Devuelve null si no hay un ganador humano (p. ej. solo bots).
+    getFinalResult() {
+      if (!this.match || !this.match.winner) return null;
+      const winner = this.match.winner;
+      const winnerKey = winner.username || winner.id;
+      const list = [];
+      for (const entry of this.match.participants.values()) {
+        const key = entry.username || entry.id;
+        list.push({
+          name: entry.name,
+          username: entry.username,
+          isBot: entry.isBot,
+          score: Math.floor(entry.peakMass || 0),
+          moneyEarned: entry.moneyEarned || 0,
+          isWinner: key === winnerKey
+        });
+      }
+      // El ganador siempre primero, el resto por masa pico
+      list.sort((a, b) => {
+        if (a.isWinner !== b.isWinner) return a.isWinner ? -1 : 1;
+        return b.score - a.score;
+      });
+      return {
+        winner: winner.username || winner.name,
+        // El dinero que el ganador se lleva = su entrada + lo recolectado
+        prize: Math.floor(winner.moneyEarned || 0),
+        leaderboard: list
+      };
+    }
+  }
 
 module.exports = { Game, massToRadius, radiusToMass, speedFromMass, CONFIG };
