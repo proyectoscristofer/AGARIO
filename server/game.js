@@ -534,13 +534,22 @@ class Game {
 
       // Iniciar una partida nueva (se llama cuando entra el primer jugador)
       startMatch(now) {
-        this.match.active = true;
-        this.match.ended = false;
-        this.match.startTime = now;
-        this.match.endTime = 0;
-        this.match.deadPlayers = new Set();
-              this.match.exitedPlayers = new Set();
-              this.match.respawned = new Set();
+              // Si la sala no tiene bots, crear los 3 (antes de activar el match,
+              // porque ensureBots no crea bots durante una partida activa)
+              let botCount = 0;
+              for (const [id, p] of this.players) {
+                if (p.isBot) botCount++;
+              }
+              if (botCount === 0) {
+                this.ensureBots(3);
+              }
+              this.match.active = true;
+              this.match.ended = false;
+              this.match.startTime = now;
+              this.match.endTime = 0;
+              this.match.deadPlayers = new Set();
+                    this.match.exitedPlayers = new Set();
+                    this.match.respawned = new Set();
                     // Revivir bots muertos de la ronda anterior (mismos nombres)
                     for (const [id, p] of this.players) {
                       if (p.isBot && (!p.alive || p.cells.length === 0)) {
@@ -669,8 +678,8 @@ class Game {
 
         // Asegurar que haya exactamente `count` bots en la sala.
         // Los bots simulan jugadores reales (nombres humanos, colores aleatorios).
-                // IMPORTANTE: los bots son FIJOS. Si uno muere, reaparece con el mismo
-                // nombre (respawnBot). No se crean bots nuevos para reemplazarlos.
+                // IMPORTANTE: los bots son FIJOS por ronda. Si uno muere, NO se reemplaza
+                // durante la partida. Solo se recrean al iniciar una ronda nueva.
                 ensureBots(count) {
                   // Contar bots actuales (vivos o muertos, todos cuentan)
                   let botCount = 0;
@@ -687,9 +696,11 @@ class Game {
                       }
                     }
                   }
-                  // Agregar bots faltantes SOLO si la sala está vacía de bots
-                  // (primera creación). Los bots muertos NO se reemplazan: reaparecen.
-                  if (botCount === 0) {
+                  // Agregar bots faltantes SOLO si la sala está vacía de bots Y la
+                  // partida no está en curso (inicio o entre rondas). Durante una
+                  // partida, los bots muertos NO se reemplazan.
+                  const matchActive = this.match && this.match.active;
+                  if (botCount === 0 && !matchActive) {
                     const BOT_NAMES = ['Carlos', 'María', 'José', 'Ana', 'Luis', 'Pedro', 'Lucía', 'Miguel', 'Sofía', 'Diego'];
                     let added = 0;
                     for (let i = 0; i < count; i++) {
@@ -2207,8 +2218,10 @@ class Game {
       for (const [id, player] of this.players) {
         if (!player.alive && now - player.deathTime > CONFIG.BOT_RESPAWN_MS) {
             if (player.isBot) {
-              // Los bots reaparecen (conservan nombre y parámetros aprendidos)
-              this.respawnBot(player, now);
+              // Los bots muertos NO reaparecen durante la partida.
+              // Solo se reviven al inicio de la siguiente ronda (startMatch).
+              // Se eliminan de la sala para que no ocupen espacio.
+              this.players.delete(id);
             } else {
               // Los jugadores humanos muertos se eliminan (pueden volver a
               // entrar vía canJoin si no han reaparecido ya)
