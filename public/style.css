@@ -284,10 +284,10 @@ body {
     pointer-events: none;
   }
 
-#menu .topbar .logo {
-  margin: 0;
-  font-size: 20px;
-  letter-spacing: 2px;
+#menu .topbar .topbar-logo {
+  height: 34px;
+  width: auto;
+  border-radius: 8px;
   pointer-events: auto;
 }
 
@@ -306,8 +306,8 @@ body {
     gap: 6px;
       flex-wrap: wrap;
     }
-    .topbar .logo {
-      font-size: 20px;
+    .topbar .topbar-logo {
+          height: 26px;
     }
     .topbar-right {
       gap: 6px;
