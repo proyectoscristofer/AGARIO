@@ -493,6 +493,12 @@ socket.on('join_failed', (data) => {
   setAuthMsg(reason, true);
   // Actualizar el saldo mostrado (por si cambió)
   if (currentUser) socket.emit('getBalance', { username: currentUser });
+  // Si no hay fondos suficientes, abrir automáticamente el área de recargas
+  const r = (data && data.reason) || '';
+  if (r.indexOf('Saldo insuficiente') !== -1 || r.indexOf('insuficiente') !== -1) {
+    showToast('⚠️ Fondos insuficientes. Abriendo recarga...', 2500, 'warn');
+    if (typeof openRechargeModal === 'function') openRechargeModal();
+  }
 });
 
 // Si el servidor se cae o se reinicia, mostrar el botón de reanudar
@@ -3210,16 +3216,21 @@ if (gearBtn) {
   });
 }
 
+  // Abrir el modal de recarga (reutilizable: botón superior y saldo insuficiente)
+  function openRechargeModal() {
+    rechargeModal.classList.remove('hidden');
+    setRechargeMsg('');
+    socket.emit('getBalance', { username: currentUser });
+    socket.emit('getRecharges', { username: currentUser });
+    loadCryptoRecharges();
+    requestPaymentMethods();
+  }
+
   // Abrir el modal de recarga desde el botón de recarga superior
   const rechargeTopBtn = document.getElementById('recharge-top-btn');
   if (rechargeTopBtn) {
     rechargeTopBtn.addEventListener('click', () => {
-      rechargeModal.classList.remove('hidden');
-      setRechargeMsg('');
-      socket.emit('getBalance', { username: currentUser });
-      socket.emit('getRecharges', { username: currentUser });
-      loadCryptoRecharges();
-          requestPaymentMethods();
+      openRechargeModal();
         });
   }
 
