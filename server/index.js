@@ -9,6 +9,7 @@ const { Server } = require('socket.io');
 const CONFIG = require('./config');
 const { Game } = require('./game');
 const auth = require('./auth');
+const tg = require('./telegram');
 
 const app = express();
 const server = http.createServer(app);
@@ -148,6 +149,10 @@ app.post('/api/crypto-recharge', async (req, res) => {
   const { username, amount, method } = req.body || {};
   const result = await auth.createCryptoRecharge(username, amount, method);
   res.json(result);
+  // Notificar al bot de Telegram cuando se crea una recarga cripto
+  if (result && result.ok) {
+    tg.notifyRechargeCreated({ username, amount, method, currency: String(method || '').startsWith('usdt') ? 'USDT' : 'BTC' }).catch(() => {});
+  }
 });
 
 // Confirmar una recarga cripto (verificación manual del admin)
@@ -155,6 +160,10 @@ app.post('/api/crypto-recharge/confirm', async (req, res) => {
   const { orderId, txid } = req.body || {};
   const result = await auth.confirmCryptoRecharge(orderId, txid);
   res.json(result);
+  // Notificar al bot de Telegram cuando se confirma una recarga cripto
+  if (result && result.ok) {
+    tg.notifyRechargeApproved({ username: result.username, amount: result.amount, method: 'Cripto', currency: 'USDT', balance: result.balance }).catch(() => {});
+  }
 });
 
 // Listar recargas cripto de un usuario
@@ -591,7 +600,11 @@ io.on('connection', (socket) => {
               const ref = data && data.ref ? String(data.ref) : '';
               const res = await auth.requestRecharge(username, amount, ref);
               socket.emit('recharge_result', res);
-            });
+                            // Notificar al bot de Telegram cuando se crea una recarga
+                            if (res && res.ok) {
+                              tg.notifyRechargeCreated({ username, amount, method: 'Pago móvil', ref, currency: 'Bs' }).catch(() => {});
+                            }
+                          });
 
             // Listar las recargas del usuario
             socket.on('getRecharges', async (data) => {
@@ -621,8 +634,10 @@ io.on('connection', (socket) => {
                     s.emit('recharge_approved', { amount: res.amount });
                   }
                 }
-              }
-            });
+                              // Notificar al bot de Telegram cuando se aprueba una recarga
+                              tg.notifyRechargeApproved({ username: res.username, amount: res.amount, method: 'Pago móvil', currency: 'Bs', balance: res.balance }).catch(() => {});
+                            }
+                          });
 
             // Panel de administrador: rechazar una recarga
             socket.on('adminRejectRecharge', async (data) => {

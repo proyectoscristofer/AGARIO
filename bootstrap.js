@@ -9,6 +9,7 @@ const path = require('path');
 const envPath = path.join(__dirname, '.env');
 if (fs.existsSync(envPath)) {
   const content = fs.readFileSync(envPath, 'utf8');
+  // Cargar FIREBASE_SERVICE_ACCOUNT (JSON con comillas escapadas)
   const match = content.match(/^FIREBASE_SERVICE_ACCOUNT=(.*)$/m);
   if (match) {
     // Desescapar SOLO las comillas (\" -> "), mantener \n como escape JSON
@@ -23,6 +24,15 @@ if (fs.existsSync(envPath)) {
     } catch (e) {
       console.error('[BOOT] JSON invalido:', e.message);
     }
+  }
+  // Cargar el resto de variables simples (TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID, etc.)
+  for (const line of content.split('\n')) {
+    const m = line.match(/^([A-Z_]+)=(.*)$/);
+    if (!m) continue;
+    const key = m[1];
+    if (process.env[key] !== undefined) continue; // no sobreescribir
+    if (key === 'FIREBASE_SERVICE_ACCOUNT') continue; // ya cargada arriba
+    process.env[key] = m[2].trim();
   }
 }
 
