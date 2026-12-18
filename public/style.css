@@ -33,17 +33,15 @@ body {
   align-items: center;
   justify-content: center;
   background:
-    radial-gradient(circle at 15% 15%, rgba(77, 171, 247, 0.25), transparent 45%),
-    radial-gradient(circle at 85% 20%, rgba(255, 107, 107, 0.2), transparent 40%),
-    radial-gradient(circle at 80% 85%, rgba(255, 212, 59, 0.15), transparent 45%),
-    radial-gradient(circle at 20% 85%, rgba(81, 207, 102, 0.12), transparent 40%),
+    radial-gradient(circle at 15% 15%, rgba(77, 171, 247, 0.2), transparent 45%),
+    radial-gradient(circle at 85% 20%, rgba(255, 107, 107, 0.15), transparent 40%),
+    radial-gradient(circle at 80% 85%, rgba(255, 212, 59, 0.12), transparent 45%),
+    radial-gradient(circle at 20% 85%, rgba(81, 207, 102, 0.1), transparent 40%),
+    url('fondo.jpeg') center / cover no-repeat,
     linear-gradient(160deg, #16294a, #0a1120 60%, #0d1520);
   z-index: 10;
-  overflow: hidden;
-  padding: 16px;
-    /* Espacio para la barra (58px) + banner a ancho completo (altura = 25.3vw
-       por su proporción 2016x509) para que el contenido no quede oculto */
-    padding-top: calc(58px + 25.3vw);
+    overflow: hidden;
+    padding: 16px;
     gap: 8px;
   }
 
@@ -301,28 +299,6 @@ body {
   pointer-events: auto;
 }
 
-/* Banner superior (imagen top) debajo de la barra: ocupa todo el ancho */
-.menu-top-banner {
-  position: fixed;
-  top: 58px;
-  left: 0;
-  right: 0;
-  width: 100vw;
-  height: auto;
-  display: block;
-  margin: 0;
-  border-radius: 0;
-  pointer-events: none;
-  user-select: none;
-  object-fit: cover;
-  z-index: 14;
-}
-
-@media (max-width: 600px) {
-  .menu-top-banner {
-    top: 52px;
-  }
-}
 
 /* Responsivo: en pantallas pequeÃ±as los botones se envuelven y se compactan */
 @media (max-width: 768px) {
