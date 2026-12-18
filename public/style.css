@@ -37,12 +37,34 @@ body {
     radial-gradient(circle at 85% 20%, rgba(255, 107, 107, 0.15), transparent 40%),
     radial-gradient(circle at 80% 85%, rgba(255, 212, 59, 0.12), transparent 45%),
     radial-gradient(circle at 20% 85%, rgba(81, 207, 102, 0.1), transparent 40%),
-    url('fondo.jpeg') center / cover no-repeat,
     linear-gradient(160deg, #16294a, #0a1120 60%, #0d1520);
   z-index: 10;
     overflow: hidden;
     padding: 16px;
     gap: 8px;
+  }
+
+  /* Fondo con animación de zoom in/out (imagen vertical por defecto) */
+  #menu::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    background: url('fondo.jpeg') center / cover no-repeat;
+    animation: menuZoom 18s ease-in-out infinite;
+    will-change: transform;
+  }
+
+  /* Fondo horizontal en landscape/PC con la misma animación */
+  @media (orientation: landscape) and (min-width: 601px) {
+    #menu::before {
+      background: url('fondo-h.jpeg') center / cover no-repeat;
+    }
+  }
+
+  @keyframes menuZoom {
+    0%, 100% { transform: scale(1.02); }
+    50% { transform: scale(1.12); }
   }
 
     /* Pantalla horizontal (celular en horizontal) o PC ancha: fondo horizontal */
@@ -1507,6 +1529,8 @@ body {
   justify-content: center;
   width: 100%;
   max-width: 720px;
+  position: relative;
+  z-index: 6; /* por encima del fondo y las células flotantes */
 }
 
 .menu-side {
