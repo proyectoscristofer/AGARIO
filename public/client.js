@@ -923,9 +923,10 @@ socket.on('state', (data) => {
 // ---------- Entrada ----------
 let mouseX = 0;
 let mouseY = 0;
-// Parpadeo de ojos (0 = abiertos, >0 = cerrado progresivamente)
+// Parpadeo de ojos (0 = abiertos, 1 = cerrado progresivamente)
 let eyeBlink = 0;
 let eyeBlinkTimer = 0;
+let eyeBlinkPhase = 0; // 0=abierto, 1=cerrando, 2=abriendo
 let mouseDown = false;
 
 canvas.addEventListener('mousemove', (e) => {
@@ -2093,16 +2094,16 @@ function drawWebs() {
   }
 }
 
-// Dibujar 2 ojos animados en una célula.
+// Dibujar 2 ojos animados y una boca en una célula.
 // x,y: centro de la célula; r: radio; dirX,dirY: dirección hacia donde miran;
-// blink: si parpadea en este frame (0-1); scale: escala extra (grow).
-function drawEyes(x, y, r, dirX, dirY, blink, scale) {
-  if (r < 10) return; // células demasiado pequeñas
-  const s = scale || 1;
-  // Evitar ojos en células demasiado pequeñas o en modo muy bajo
-  const eyeDist = r * 0.28 * s;        // separación entre ojos
-  const eyeR = Math.max(1.5, r * 0.16 * s); // radio del ojo
-  const pupR = Math.max(1, eyeR * 0.5);     // radio de la pupila
+// blink: si parpadea en este frame (0-1); grow: intensidad de masticar (0-1);
+// bodyColor: color de la célula (para los párpados y la boca).
+function drawEyes(x, y, r, dirX, dirY, blink, grow, bodyColor) {
+  if (r < 12) return; // células demasiado pequeñas
+  const s = 1;
+  const eyeDist = r * 0.28;                 // separación entre ojos
+  const eyeR = Math.max(2, r * 0.15);       // radio del ojo
+  const pupR = Math.max(1, eyeR * 0.45);    // radio de la pupila
 
   // Normalizar dirección (apunta hacia el cursor / movimiento)
   const len = Math.sqrt(dirX * dirX + dirY * dirY) || 1;
@@ -2112,11 +2113,11 @@ function drawEyes(x, y, r, dirX, dirY, blink, scale) {
   const px = -dy;
   const py = dx;
 
-  // Centros de los ojos
-  const e1x = x + px * eyeDist + dx * r * 0.12;
-  const e1y = y + py * eyeDist + dy * r * 0.12;
-  const e2x = x - px * eyeDist + dx * r * 0.12;
-  const e2y = y - py * eyeDist + dy * r * 0.12;
+  // Centros de los ojos (desplazados ligeramente hacia arriba del centro)
+  const e1x = x + px * eyeDist + dx * r * 0.08;
+  const e1y = y + py * eyeDist + dy * r * 0.08;
+  const e2x = x - px * eyeDist + dx * r * 0.08;
+  const e2y = y - py * eyeDist + dy * r * 0.08;
 
   // Pupilas desplazadas hacia la dirección
   const shift = eyeR * 0.35;
@@ -2125,7 +2126,7 @@ function drawEyes(x, y, r, dirX, dirY, blink, scale) {
   const pup2x = e2x + dx * shift;
   const pup2y = e2y + dy * shift;
 
-  // Ojos: blanco
+  // --- Ojos ---
   ctx.fillStyle = '#ffffff';
   ctx.beginPath();
   ctx.arc(e1x, e1y, eyeR, 0, Math.PI * 2);
@@ -2135,7 +2136,7 @@ function drawEyes(x, y, r, dirX, dirY, blink, scale) {
   ctx.lineWidth = 1.5;
   ctx.stroke();
 
-  // Pupilas: negras, se mueven hacia la dirección
+  // Pupilas: se mueven hacia la dirección
   ctx.fillStyle = '#111827';
   ctx.beginPath();
   ctx.arc(pup1x, pup1y, pupR, 0, Math.PI * 2);
@@ -2144,22 +2145,40 @@ function drawEyes(x, y, r, dirX, dirY, blink, scale) {
   // Brillo
   ctx.fillStyle = '#ffffff';
   ctx.beginPath();
-  ctx.arc(pup1x - pupR * 0.3, pup1y - pupR * 0.3, pupR * 0.35, 0, Math.PI * 2);
-  ctx.arc(pup2x - pupR * 0.3, pup2y - pupR * 0.3, pupR * 0.35, 0, Math.PI * 2);
+  ctx.arc(pup1x - pupR * 0.3, pup1y - pupR * 0.3, pupR * 0.3, 0, Math.PI * 2);
+  ctx.arc(pup2x - pupR * 0.3, pup2y - pupR * 0.3, pupR * 0.3, 0, Math.PI * 2);
   ctx.fill();
 
-  // Parpadeo: dibujar un párpado (línea) sobre los ojos cuando blink > 0
+  // --- Parpadeo: los párpados bajan (tapando el ojo con el color del cuerpo) ---
   if (blink > 0) {
-      ctx.strokeStyle = 'rgba(0,0,0,0.5)';
-      ctx.lineWidth = eyeR * 0.35;
-      ctx.beginPath();
-      ctx.moveTo(e1x - eyeR, e1y);
-      ctx.lineTo(e1x + eyeR, e1y);
-      ctx.moveTo(e2x - eyeR, e2y);
-      ctx.lineTo(e2x + eyeR, e2y);
-      ctx.stroke();
-    }
+    const cover = blink; // 1 = cerrado
+    ctx.fillStyle = bodyColor || '#2b3e66';
+    ctx.strokeStyle = 'rgba(0,0,0,0.25)';
+    ctx.lineWidth = 1.5;
+    // Tapar cada ojo con una elipse vertical que crece según el blink
+    ctx.beginPath();
+    ctx.ellipse(e1x, e1y, eyeR, eyeR * cover, 0, 0, Math.PI * 2);
+    ctx.ellipse(e2x, e2y, eyeR, eyeR * cover, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
   }
+
+  // --- Boca: se abre y mastica cuando grow > 0 ---
+  // La boca está debajo de los ojos, hacia la dirección de movimiento
+  const mouthX = x - dx * r * 0.1;
+  const mouthY = y + r * 0.32;
+  // Masticar: la boca se abre/cierra con un seno rápido cuando come
+  const chew = (grow > 0.02) ? (0.5 + 0.5 * Math.sin(performance.now() / 90)) : 0.15;
+  const mouthOpen = r * 0.14 * (0.4 + chew);
+  const mouthW = r * 0.22;
+  ctx.save();
+  // Boca (elipse oscura)
+  ctx.fillStyle = 'rgba(0,0,0,0.55)';
+  ctx.beginPath();
+  ctx.ellipse(mouthX, mouthY, mouthW, mouthOpen, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
 
 function drawCells() {
   // En móvil/Safari con muchas células propias (dividido), solo se dibuja el
@@ -2237,9 +2256,9 @@ function drawCells() {
       }
             // Ojos animados (apuntan al mouse si es mía, o hacia el movimiento)
             if (isMine) {
-              drawEyes(x, y - rr * 0.1, rr, mdx, mdy, eyeBlink, growScale);
+                          drawEyes(x, y - rr * 0.1, rr, mdx, mdy, eyeBlink, fx.grow, cell.color);
             } else {
-              drawEyes(x, y - rr * 0.1, rr, Math.cos(angle), Math.sin(angle), eyeBlink, growScale);
+                          drawEyes(x, y - rr * 0.1, rr, Math.cos(angle), Math.sin(angle), eyeBlink, fx.grow, cell.color);
             }
             continue;
           }
@@ -2403,9 +2422,9 @@ function drawCells() {
 
         // Ojos animados (apuntan al mouse si es mía, o hacia el movimiento)
         if (isMine) {
-          drawEyes(cx, cy - r * 0.1, r, mdx, mdy, eyeBlink, growScale);
+                  drawEyes(cx, cy - r * 0.1, r, mdx, mdy, eyeBlink, fx.grow, cell.color);
         } else {
-          drawEyes(cx, cy - r * 0.1, r, Math.cos(angle), Math.sin(angle), eyeBlink, growScale);
+                  drawEyes(cx, cy - r * 0.1, r, Math.cos(angle), Math.sin(angle), eyeBlink, fx.grow, cell.color);
         }
 
         // Resaltar mis células
@@ -2902,17 +2921,24 @@ function render() {
   drawSentinels();
   drawProjectiles();
   drawWebs();
-    // Parpadeo de ojos: cada ~3s se cierran y abren rápidamente
+    // Parpadeo de ojos: los párpados se cierran y abren suavemente cada ~3-6s
     eyeBlinkTimer--;
     if (eyeBlinkTimer <= 0) {
-      eyeBlinkTimer = 150 + Math.random() * 200; // 150-350 frames (~2.5-6s a 60fps)
-      eyeBlink = 1; // iniciar cierre
-    }
-    if (eyeBlink > 0) {
-      eyeBlink -= 0.12; // cerrar y abrir en ~8 frames
-      if (eyeBlink < 0) eyeBlink = 0;
-    }
-    drawCells();
+          eyeBlinkTimer = 170 + Math.random() * 220; // 170-390 frames (~3-6.5s a 60fps)
+          eyeBlinkPhase = 1; // fase de cerrar
+          eyeBlink = 0;
+        }
+        // Fase de cierre: blink sube 0 -> 1 (los párpados bajan)
+        if (eyeBlinkPhase === 1) {
+          eyeBlink += 0.2;
+          if (eyeBlink >= 1) { eyeBlink = 1; eyeBlinkPhase = 2; } // pasar a abrir
+        }
+        // Fase de apertura: blink baja 1 -> 0 (los párpados suben)
+        else if (eyeBlinkPhase === 2) {
+          eyeBlink -= 0.2;
+          if (eyeBlink <= 0) { eyeBlink = 0; eyeBlinkPhase = 0; }
+        }
+        drawCells();
     drawDirectionArrow();
   drawGuidedTarget();
   drawParticles();
