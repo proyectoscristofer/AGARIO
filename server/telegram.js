@@ -55,10 +55,12 @@ function fmtMoney(amount) {
   return Number(amount || 0).toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
 
-// Notificación cuando se CREA una recarga
+// Notificación cuando se CREA una recarga.
+// Incluye botones flotantes (inline) para aprobar o rechazar directamente.
 async function notifyRechargeCreated(r) {
-  const { username, amount, method, ref, currency } = r || {};
+  const { id, username, amount, method, ref, currency, kind } = r || {};
   const cur = currency || (method && method.startsWith('usdt') ? 'USDT' : 'Bs');
+  const k = kind || (method && method.startsWith('usdt') ? 'crypto' : 'bs');
   const texto =
     '🆕 <b>NUEVA RECARGA SOLICITADA</b>\n' +
     '━━━━━━━━━━━━━━\n' +
@@ -66,10 +68,17 @@ async function notifyRechargeCreated(r) {
     '💰 Monto: <b>' + fmtMoney(amount) + ' ' + cur + '</b>\n' +
     '💳 Método: ' + (method ? String(method).toUpperCase() : 'Pago móvil') + '\n' +
     (ref ? '🧾 Referencia: ' + String(ref) + '\n' : '') +
-    '🕐 ' + fmtDate(Date.now()) +
-    '\n\n⚠️ Revisa y aprueba en el panel admin.';
-  await sendMessage(texto);
-}
+      '🕐 ' + fmtDate(Date.now());
+    // Botones flotantes para aprobar/rechazar (solo recargas Bs por pago móvil;
+    // las cripto se confirman manualmente con txid en el panel)
+    if (k === 'bs' && id) {
+      return sendMessageWithButtons(texto + '\n\n👇 Elige una acción:', [[
+        { text: '✅ Aprobar', callback_data: 'aprove:bs:' + id },
+        { text: '❌ Rechazar', callback_data: 'reject:bs:' + id }
+      ]]);
+    }
+    return sendMessage(texto + '\n\n⚠️ Revisa en el panel admin.');
+  }
 
 // Notificación cuando se APRUEBA/confirma una recarga
 async function notifyRechargeApproved(r) {
@@ -160,12 +169,17 @@ async function sendMessageWithButtons(text, buttons) {
         reply_markup: { inline_keyboard: buttons }
       })
     });
-    return res.ok;
-  } catch (e) {
-    console.error('[TG] Error enviando mensaje con botones:', e.message);
-    return false;
+      if (!res.ok) {
+        const body = await res.text();
+        console.error('[TG] Error botones:', res.status, body.slice(0, 300));
+        return false;
+      }
+      return true;
+    } catch (e) {
+      console.error('[TG] Error enviando mensaje con botones:', e.message);
+      return false;
+    }
   }
-}
 
 // Responder a un callback_query (click en botón inline)
 async function answerCallback(callbackQueryId, text) {
@@ -218,25 +232,29 @@ async function editMessageText(chatId, messageId, text) {
 async function handleCallback(chatId, messageId, callbackData) {
   const auth = require('./auth');
   try {
-    if (callbackData.startsWith('aprove:')) {
-      const id = callbackData.slice('aprove:'.length);
-      const res = await auth.approveRecharge(id);
-      if (res && res.ok) {
-        // Acreditar saldo ya lo hace approveRecharge; notificar el detalle
-        await editMessageText(chatId, messageId,
-          '✅ <b>Recarga aprobada</b>\n👤 ' + String(res.username) + '\n💰 ' + fmtMoney(res.amount) + ' Bs\nNuevo saldo: ' + fmtMoney((res.balance && res.balance.bsBalance) || 0) + ' Bs');
-        // Notificación de aprobación
-        await notifyRechargeApproved({ username: res.username, amount: res.amount, method: 'Pago móvil', currency: 'Bs', balance: res.balance });
-      } else {
-        await editMessageText(chatId, messageId, '⚠️ No se pudo aprobar: ' + String((res && res.error) || 'error'));
-      }
-    } else if (callbackData.startsWith('reject:')) {
-      const id = callbackData.slice('reject:'.length);
-      const res = await auth.rejectRecharge(id);
-      if (res && res.ok) {
-        await editMessageText(chatId, messageId, '❌ <b>Recarga rechazada</b>\n👤 ' + String(res.username));
-      } else {
-        await editMessageText(chatId, messageId, '⚠️ No se pudo rechazar: ' + String((res && res.error) || 'error'));
+    if (callbackData.startsWith('aprove:') || callbackData.startsWith('reject:')) {
+      const isApprove = callbackData.startsWith('aprove:');
+      // Formato: aprove:bs:<id> o aprove:<id> (compat)
+      const parts = callbackData.split(':');
+      const id = parts[parts.length - 1];
+      if (isApprove) {
+        const res = await auth.approveRecharge(id);
+            if (res && res.ok) {
+              // Acreditar saldo ya lo hace approveRecharge; notificar el detalle
+              await editMessageText(chatId, messageId,
+                '✅ <b>Recarga aprobada</b>\n👤 ' + String(res.username) + '\n💰 ' + fmtMoney(res.amount) + ' Bs\nNuevo saldo: ' + fmtMoney((res.balance && res.balance.bsBalance) || 0) + ' Bs');
+              // Notificación de aprobación
+              await notifyRechargeApproved({ username: res.username, amount: res.amount, method: 'Pago móvil', currency: 'Bs', balance: res.balance });
+            } else {
+              await editMessageText(chatId, messageId, '⚠️ No se pudo aprobar: ' + String((res && res.error) || 'error'));
+            }
+          } else {
+            const res = await auth.rejectRecharge(id);
+            if (res && res.ok) {
+              await editMessageText(chatId, messageId, '❌ <b>Recarga rechazada</b>\n👤 ' + String(res.username));
+            } else {
+              await editMessageText(chatId, messageId, '⚠️ No se pudo rechazar: ' + String((res && res.error) || 'error'));
+            }
       }
     }
   } catch (e) {

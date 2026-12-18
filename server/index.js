@@ -151,7 +151,7 @@ app.post('/api/crypto-recharge', async (req, res) => {
   res.json(result);
   // Notificar al bot de Telegram cuando se crea una recarga cripto
   if (result && result.ok) {
-    tg.notifyRechargeCreated({ username, amount, method, currency: String(method || '').startsWith('usdt') ? 'USDT' : 'BTC' }).catch(() => {});
+      tg.notifyRechargeCreated({ id: result.orderId, username, amount, method, currency: String(method || '').startsWith('usdt') ? 'USDT' : 'BTC' }).catch(() => {});
   }
 });
 
@@ -610,7 +610,7 @@ io.on('connection', (socket) => {
               socket.emit('recharge_result', res);
                             // Notificar al bot de Telegram cuando se crea una recarga
                             if (res && res.ok) {
-                              tg.notifyRechargeCreated({ username, amount, method: 'Pago móvil', ref, currency: 'Bs' }).catch(() => {});
+                                                          tg.notifyRechargeCreated({ id: res.id, username, amount, method: 'Pago móvil', ref, currency: 'Bs' }).catch(() => {});
                             }
                           });
 
