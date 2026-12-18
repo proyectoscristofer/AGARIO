@@ -227,29 +227,29 @@ app.post('/api/paykassa/transaction', async (req, res) => {
 
 // Salas de juego. Cada sala es un Game independiente con su propio mapa,
 // jugadores y estado.
-// BOLÍVARES: bs-10 (10 BS), bs-50 (50 BS), bs-500 (500 BS)
+// BOLÍVARES: bs-500 (500 BS), bs-1000 (1000 BS), bs-3000 (3000 BS)
 // DÓLARES: usd-1 (1$), usd-5 (5$)
 const rooms = {
-  'bs-10': new Game(10),
-  'bs-50': new Game(50),
   'bs-500': new Game(500),
+  'bs-1000': new Game(1000),
+  'bs-3000': new Game(3000),
   'usd-1': new Game(1),
   'usd-5': new Game(5)
 };
 
-// Obtener la sala de un socket (por defecto bs-10)
+// Obtener la sala de un socket (por defecto bs-500)
 function getGame(socket) {
   const room = socket.data && socket.data.room;
-  return rooms[room] || rooms['bs-10'];
+  return rooms[room] || rooms['bs-500'];
 }
 
 // Costo de entrada por sala (en la moneda de la sala)
-// BOLÍVARES: bs-10 = 10 Bs, bs-50 = 50 Bs, bs-500 = 500 Bs
+// BOLÍVARES: bs-500 = 500 Bs, bs-1000 = 1000 Bs, bs-3000 = 3000 Bs
 // DÓLARES: usd-1 = 1 USDT, usd-5 = 5 USDT
 const ROOM_FEES = {
-  'bs-10': { bs: 10, usdt: 0 },
-  'bs-50': { bs: 50, usdt: 0 },
   'bs-500': { bs: 500, usdt: 0 },
+  'bs-1000': { bs: 1000, usdt: 0 },
+  'bs-3000': { bs: 3000, usdt: 0 },
   'usd-1': { bs: 0, usdt: 1 },
   'usd-5': { bs: 0, usdt: 5 }
 };
@@ -336,7 +336,7 @@ setInterval(() => {
         if (result) {
           g.match.overEmitted = true;
                   // Determinar la moneda según la sala
-                  const isBs = g === rooms['bs-10'] || g === rooms['bs-50'] || g === rooms['bs-500'];
+                  const isBs = g === rooms['bs-500'] || g === rooms['bs-1000'] || g === rooms['bs-3000'];
                   result.currency = isBs ? 'Bs' : 'USDT';
                   for (const p of g.players.values()) {
                     if (!p.isBot && p.id) {
@@ -380,7 +380,7 @@ setInterval(() => {
           player.deathNotified = true;
           const killer = g.players.get(player.killerId);
           if (killer && killer.username && killer.username !== player.username) {
-            const isBs = g === rooms['bs-10'] || g === rooms['bs-50'] || g === rooms['bs-500'];
+            const isBs = g === rooms['bs-500'] || g === rooms['bs-1000'] || g === rooms['bs-3000'];
                   // Total: entrada de la sala + lo que el bot recolectó de otros
                   const total = (player.entryFee || 0) + (player.moneyEarned || 0);
                   if (total > 0) {
@@ -408,7 +408,7 @@ setInterval(() => {
                                                                     const killer = g.players.get(player.killerId);
                                                                     if (killer && killer.username !== player.username) {
                                                                       // Determinar la moneda según la sala
-                                                                      const isBs = g === rooms['bs-10'] || g === rooms['bs-50'] || g === rooms['bs-500'];
+                                                                      const isBs = g === rooms['bs-500'] || g === rooms['bs-1000'] || g === rooms['bs-3000'];
                                                                       // Total que llevaba el muerto: entrada + lo que recolectó
                                                                       const total = (player.entryFee || 0) + (player.moneyEarned || 0);
                                                                       if (killer.isBot) {
@@ -429,7 +429,7 @@ setInterval(() => {
                                                                   // por puerta), el dinero que llevaba se pierde: se suma a la cuenta
                                                                   // de rendimiento.
                                                                   if (!player.killerId && !player.exited && !player.isBot) {
-                                                                    const isBs = g === rooms['bs-10'] || g === rooms['bs-50'] || g === rooms['bs-500'];
+                                                                    const isBs = g === rooms['bs-500'] || g === rooms['bs-1000'] || g === rooms['bs-3000'];
                                                                     const total = (player.entryFee || 0) + (player.moneyEarned || 0);
                                                                     if (total > 0) {
                                                                       auth.addPerformance('zone', player.username, isBs ? total : 0, isBs ? 0 : total);
@@ -440,7 +440,7 @@ setInterval(() => {
                                             // recolectado: moneyEarned ya incluye su entrada de vuelta
                                             // (se suma en exitPlayer) + lo que ganó comiendo a otros.
                                             if (player.exited && player.username && player.moneyEarned > 0) {
-                                              const isBs = g === rooms['bs-10'] || g === rooms['bs-50'] || g === rooms['bs-500'];
+                                              const isBs = g === rooms['bs-500'] || g === rooms['bs-1000'] || g === rooms['bs-3000'];
                                               if (isBs) {
                                                 auth.addBalance(player.username, player.moneyEarned, 0).catch(() => {});
                                               } else {
@@ -484,7 +484,7 @@ setInterval(() => {
             // Si el jugador tocó una puerta de salida, pedir confirmación (una sola vez)
             if (player.pendingExit && !player.exitPrompted) {
               player.exitPrompted = true;
-              const isBs = g === rooms['bs-10'] || g === rooms['bs-50'] || g === rooms['bs-500'];
+              const isBs = g === rooms['bs-500'] || g === rooms['bs-1000'] || g === rooms['bs-3000'];
                           io.to(player.id).emit('exit_prompt', {
                 money: player.pendingExit.money || 0,
                 currency: isBs ? 'Bs' : 'USDT'
@@ -756,8 +756,8 @@ io.on('connection', (socket) => {
       const skinIndex = data && Number.isInteger(data.skinIndex) ? data.skinIndex : 0;
       const mode = data && data.mode ? String(data.mode) : CONFIG.MODES.PVP;
       const username = data && data.username ? String(data.username) : null;
-      // Elegir la sub-sala: bs-10/bs-50/bs-500 (BOLÍVARES) o usd-1/usd-5 (DÓLARES)
-      const subroom = data && data.subroom && rooms[data.subroom] ? String(data.subroom) : 'bs-10';
+      // Elegir la sub-sala: bs-500/bs-1000/bs-3000 (BOLÍVARES) o usd-1/usd-5 (DÓLARES)
+            const subroom = data && data.subroom && rooms[data.subroom] ? String(data.subroom) : 'bs-500';
       socket.data.room = subroom;
       const game = rooms[subroom];
                 // Si la partida está en curso y el jugador murió en ella, no puede

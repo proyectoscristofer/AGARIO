@@ -731,7 +731,7 @@ class Game {
                       const cell = new Cell(bot, p.x, p.y, mass);
                       bot.cells.push(cell);
                       bot.lastMass = mass;
-                      // El bot vale la entrada de la sala (ej. 10 BS en bs-10).
+                      // El bot vale la entrada de la sala (ej. 500 BS en bs-500).
                       // Si el bot come a otros jugadores, acumula su dinero en moneyEarned.
                       bot.entryFee = this.entryFee || 0;
                       bot.moneyEarned = 0;

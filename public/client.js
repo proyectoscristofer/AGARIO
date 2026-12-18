@@ -4451,13 +4451,13 @@ function formatMoney(n) {
 
 // Selección de sala: BOLÍVARES o USDT, y luego la sub-sala
 let selectedRoom = null; // 'bs' | 'usd' | null
-let selectedSubroom = null; // 'bs-10' | 'bs-50' | 'bs-500' | 'usd-1' | 'usd-5' | null
+let selectedSubroom = null; // 'bs-500' | 'bs-1000' | 'bs-3000' | 'usd-1' | 'usd-5' | null
 const roomBsBtn = document.getElementById('room-bs-btn');
 const roomUsdBtn = document.getElementById('room-usd-btn');
 const subroomBs = document.getElementById('subroom-bs');
 const subroomUsd = document.getElementById('subroom-usd');
 
-// Mostrar las sub-salas de BOLÍVARES (10/50/500 BS)
+// Mostrar las sub-salas de BOLÍVARES (500/1000/3000 BS)
 if (roomBsBtn) {
   roomBsBtn.addEventListener('click', () => {
     selectedRoom = 'bs';
@@ -4489,9 +4489,9 @@ if (roomUsdBtn) {
 
 // Sub-salas de BOLÍVARES
 const subroomBsBtns = {
-  'subroom-bs-10': 'bs-10',
-  'subroom-bs-50': 'bs-50',
-  'subroom-bs-500': 'bs-500'
+  'subroom-bs-500': 'bs-500',
+  'subroom-bs-1000': 'bs-1000',
+  'subroom-bs-3000': 'bs-3000'
 };
 for (const [id, val] of Object.entries(subroomBsBtns)) {
   const btn = document.getElementById(id);
