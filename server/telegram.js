@@ -193,27 +193,94 @@ async function answerCallback(callbackQueryId, text) {
   } catch (e) { /* ignorar */ }
 }
 
-// Listar recargas pendientes con botones de aprobar/rechazar
+// Menú principal con botones flotantes
+async function showMenu(chatId) {
+  const text = '🎮 <b>AGAR.IO-CASH — Panel de administración</b>\n━━━━━━━━━━━━━━\nElige una opción:';
+  const buttons = [
+    [
+      { text: '📋 Recargas pendientes', callback_data: 'menu:recargas' },
+      { text: '📊 Estadísticas', callback_data: 'menu:stats' }
+    ],
+    [
+      { text: '👥 Nuevos registros', callback_data: 'menu:registros' },
+      { text: '📈 Rendimiento', callback_data: 'menu:rendimiento' }
+    ],
+    [
+      { text: '🔄 Actualizar recargas', callback_data: 'menu:actualizar' }
+    ]
+  ];
+  return sendMessageWithButtons(text, buttons);
+}
+
+// Listar recargas pendientes con botones de aprobar/rechazar + menú
 async function listRecharges(chatId) {
   const auth = require('./auth');
   const res = await auth.getPendingRecharges();
   const list = res && res.list ? res.list : [];
   if (list.length === 0) {
-    return sendMessageWithButtons('📭 No hay recargas pendientes.', []);
+    return sendMessageWithButtons('📭 No hay recargas pendientes.', [
+      [{ text: '🏠 Menú', callback_data: 'menu:inicio' }]
+    ]);
   }
   let text = '📋 <b>Recargas pendientes (' + list.length + ')</b>\n━━━━━━━━━━━━━━\n';
   const buttons = [];
-  list.slice(0, 15).forEach((r) => {
+  list.slice(0, 10).forEach((r) => {
     text += '• <b>' + String(r.username) + '</b>: ' + fmtMoney(r.amount) + ' Bs' +
       (r.ref ? ' (ref: ' + String(r.ref) + ')' : '') + '\n';
     buttons.push([
-      { text: '✅ Aprobar ' + r.username, callback_data: 'aprove:' + r.id },
-      { text: '❌ Rechazar ' + r.username, callback_data: 'reject:' + r.id }
+      { text: '✅ ' + r.username, callback_data: 'aprove:bs:' + r.id },
+      { text: '❌ ' + r.username, callback_data: 'reject:bs:' + r.id }
     ]);
   });
-  if (list.length > 15) text += '\n… y ' + (list.length - 15) + ' más.';
+  if (list.length > 10) text += '\n… y ' + (list.length - 10) + ' más.';
   text += '\n\nElige una acción para cada recarga.';
+  buttons.push([{ text: '🏠 Menú', callback_data: 'menu:inicio' }]);
   return sendMessageWithButtons(text, buttons);
+}
+
+// Estadísticas rápidas del servidor (usuarios, recargas, rendimiento)
+async function showStats(chatId) {
+  const auth = require('./auth');
+  const res = await auth.getServerStats();
+  const st = (res && res.stats) || {};
+  const p = await auth.getPerformanceAccount();
+  const perf = (p && p.account) || {};
+  const text =
+    '📊 <b>Estadísticas del servidor</b>\n━━━━━━━━━━━━━━\n' +
+    '👥 Usuarios: <b>' + (st.users || 0) + '</b>\n' +
+    '💳 Recargas totales: <b>' + (st.recharges || 0) + '</b>\n' +
+    '⏳ Pendientes: <b>' + (st.pendingRecharges || 0) + '</b>\n' +
+    '✅ Aprobadas: <b>' + (st.approvedRecharges || 0) + '</b>\n' +
+    '💰 Total Bs acreditados: <b>' + fmtMoney(st.totalBsPaid || 0) + '</b>\n' +
+    '💵 Total USDT acreditados: <b>' + fmtMoney(st.totalUsdtPaid || 0) + '</b>\n' +
+    '━━━━━━━━━━━━━━\n' +
+    '🤖 Comido por bots: <b>' + fmtMoney(perf.byBotsBs || 0) + ' Bs / ' + fmtMoney(perf.byBotsUsdt || 0) + ' USDT</b>\n' +
+    '🔴 Zona roja: <b>' + fmtMoney(perf.byZoneBs || 0) + ' Bs / ' + fmtMoney(perf.byZoneUsdt || 0) + ' USDT</b>\n' +
+    '📈 Bot kills: <b>' + (perf.botKills || 0) + '</b> | Zona kills: <b>' + (perf.zoneKills || 0) + '</b>';
+  return sendMessageWithButtons(text, [
+    [
+      { text: '📋 Recargas', callback_data: 'menu:recargas' },
+      { text: '🏠 Menú', callback_data: 'menu:inicio' }
+    ]
+  ]);
+}
+
+// Últimos registros de usuarios con país
+async function showRegistros(chatId) {
+  const auth = require('./auth');
+  const snap = await auth.getRecentRegistrations && auth.getRecentRegistrations();
+  if (!snap || !snap.list || snap.list.length === 0) {
+    return sendMessageWithButtons('👥 Aún no hay registros recientes.', [
+      [{ text: '🏠 Menú', callback_data: 'menu:inicio' }]
+    ]);
+  }
+  let text = '👥 <b>Últimos registros</b>\n━━━━━━━━━━━━━━\n';
+  snap.list.slice(0, 10).forEach((u) => {
+    text += '• <b>' + String(u.username) + '</b> — ' + String(u.country || '?') + ' (' + fmtDate(u.createdAt) + ')\n';
+  });
+  return sendMessageWithButtons(text, [
+    [{ text: '🏠 Menú', callback_data: 'menu:inicio' }]
+  ]);
 }
 
 // Editar un mensaje (para quitar botones tras accionar)
@@ -232,7 +299,18 @@ async function editMessageText(chatId, messageId, text) {
 async function handleCallback(chatId, messageId, callbackData) {
   const auth = require('./auth');
   try {
-    if (callbackData.startsWith('aprove:') || callbackData.startsWith('reject:')) {
+      // Navegación del menú principal
+      if (callbackData.startsWith('menu:')) {
+        const action = callbackData.slice('menu:'.length);
+        if (action === 'recargas') return listRecharges(chatId);
+        if (action === 'stats') return showStats(chatId);
+        if (action === 'registros') return showRegistros(chatId);
+        if (action === 'rendimiento') return showStats(chatId);
+        if (action === 'actualizar') return listRecharges(chatId);
+        // action === 'inicio' o cualquier otro
+        return showMenu(chatId);
+      }
+      if (callbackData.startsWith('aprove:') || callbackData.startsWith('reject:')) {
       const isApprove = callbackData.startsWith('aprove:');
       // Formato: aprove:bs:<id> o aprove:<id> (compat)
       const parts = callbackData.split(':');
@@ -281,10 +359,12 @@ async function pollingLoop() {
             const cmd = String(msg.text).split(' ')[0];
             const chatId = msg.chat && msg.chat.id;
             if (!chatId) continue;
-            if (cmd === '/recargas' || cmd === '/recharges' || cmd === '/start') {
+                      if (cmd === '/recargas' || cmd === '/recharges') {
               await listRecharges(chatId);
-            }
-          }
+                      } else if (cmd === '/menu' || cmd === '/start') {
+                        await showMenu(chatId);
+                      }
+                    }
           // Botones inline
           const cb = upd.callback_query;
           if (cb && cb.data) {
@@ -320,4 +400,4 @@ async function sendTest() {
   return sendMessage('🔔 <b>Bot de recargas AGAR.IO-CASH conectado.</b>\nLas notificaciones de recargas llegarán aquí.');
 }
 
-module.exports = { sendMessage, notifyRechargeCreated, notifyRechargeApproved, notifyUserRegistered, getLocationFromIp, listRecharges, startBot, sendTest };
+module.exports = { sendMessage, notifyRechargeCreated, notifyRechargeApproved, notifyUserRegistered, getLocationFromIp, listRecharges, showMenu, showStats, showRegistros, startBot, sendTest };

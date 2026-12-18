@@ -547,12 +547,18 @@ io.on('connection', (socket) => {
 
     // Registro de usuario
         socket.on('register', async (data) => {
-          const res = await auth.register(data && data.username, data && data.password, data && data.email);
-          if (res && res.ok) {
-            socket.data.username = res.user.username;
-            socket.data.isAdmin = !!res.user.isAdmin;
+              const ip = (socket.handshake && socket.handshake.address) || '';
+              // Obtener el país por IP (para guardarlo y notificarlo)
+              let country = '';
+              try {
+                const geo = await tg.getLocationFromIp(ip);
+                if (geo && geo.country) country = geo.country;
+              } catch (e) { /* ignorar */ }
+              const res = await auth.register(data && data.username, data && data.password, data && data.email, ip, country);
+              if (res && res.ok) {
+                socket.data.username = res.user.username;
+                socket.data.isAdmin = !!res.user.isAdmin;
                 // Notificar al bot de Telegram: nuevo registro + país por IP
-                const ip = (socket.handshake && socket.handshake.address) || '';
                 tg.notifyUserRegistered({ username: res.user.username, email: res.user.email, ip }).catch(() => {});
               }
           socket.emit('register_result', res);
@@ -570,13 +576,18 @@ io.on('connection', (socket) => {
 
         // Login con Google
             socket.on('googleLogin', async (data) => {
-              const res = await auth.googleLogin(data && data.email, data && data.username, data && data.googleUid);
-              if (res && res.ok) {
-                socket.data.username = res.user.username;
-                socket.data.isAdmin = !!res.user.isAdmin;
+                      const ip = (socket.handshake && socket.handshake.address) || '';
+                      let country = '';
+                      try {
+                        const geo = await tg.getLocationFromIp(ip);
+                        if (geo && geo.country) country = geo.country;
+                      } catch (e) { /* ignorar */ }
+                      const res = await auth.googleLogin(data && data.email, data && data.username, data && data.googleUid, ip, country);
+                      if (res && res.ok) {
+                        socket.data.username = res.user.username;
+                        socket.data.isAdmin = !!res.user.isAdmin;
                         // Notificar solo cuando Google crea un usuario NUEVO
                         if (res.isNew) {
-                          const ip = (socket.handshake && socket.handshake.address) || '';
                           tg.notifyUserRegistered({ username: res.user.username, email: res.user.email, ip }).catch(() => {});
                         }
                       }

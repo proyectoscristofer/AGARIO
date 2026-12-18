@@ -35,7 +35,7 @@ function verifyPassword(password, stored) {
 }
 
 // Registrar un nuevo usuario
-async function register(username, password, email) {
+async function register(username, password, email, ip, country) {
   username = String(username || '').trim().slice(0, 16);
   if (!username) return { ok: false, error: 'Nombre requerido' };
   if (!password || String(password).length < 4) {
@@ -54,6 +54,8 @@ async function register(username, password, email) {
       password: hashPassword(String(password)),
       email,
       createdAt: Date.now(),
+      ip: String(ip || '').slice(0, 45),
+      country: String(country || '').slice(0, 60),
       bestScore: 0,
       bsBalance: 0,
       usdtBalance: 0,
@@ -95,7 +97,7 @@ async function login(username, password) {
 }
 
 // Login con Google: busca por email, vincula o crea usuario
-async function googleLogin(email, username, googleUid) {
+async function googleLogin(email, username, googleUid, ip, country) {
   email = String(email || '').trim().toLowerCase().slice(0, 64);
   if (!email) return { ok: false, error: 'Correo requerido' };
   if (!db) return dbUnavailable();
@@ -125,24 +127,26 @@ async function googleLogin(email, username, googleUid) {
         email,
         googleUid: googleUid || '',
         createdAt: Date.now(),
-        bestScore: 0,
-        bsBalance: 0,
-        usdtBalance: 0,
-        isAdmin: false
-      });
-            // Indicar que se creó un usuario nuevo (para notificar en Telegram)
-            return {
-              ok: true,
-              isNew: true,
-              user: {
-                username: usernameToUse,
-                email,
-                bestScore: 0,
-                bsBalance: 0,
-                usdtBalance: 0,
-                isAdmin: false
-              }
-            };
+              ip: String(ip || '').slice(0, 45),
+              country: String(country || '').slice(0, 60),
+              bestScore: 0,
+              bsBalance: 0,
+              usdtBalance: 0,
+              isAdmin: false
+            });
+                  // Indicar que se creó un usuario nuevo (para notificar en Telegram)
+                  return {
+                    ok: true,
+                    isNew: true,
+                    user: {
+                      username: usernameToUse,
+                      email,
+                      bestScore: 0,
+                      bsBalance: 0,
+                      usdtBalance: 0,
+                      isAdmin: false
+                    }
+                  };
           }
 
     // Obtener los datos del usuario
@@ -651,7 +655,33 @@ async function addPerformance(username, kind, bsAmount, usdtAmount) {
   }
 }
 
-module.exports = { register, login, googleLogin, updateBestScore, getBalance, addBalance, requestRecharge, getRecharges, approveRecharge, rejectRecharge, getPendingRecharges, requestPasswordReset, validateResetToken, resetPassword, createCryptoRecharge, confirmCryptoRecharge, getCryptoRecharges, saveHudLayout, getHudLayout, getPaymentMethods, savePaymentMethods, getServerStats, getPerformanceAccount, addPerformance };
+module.exports = { register, login, googleLogin, updateBestScore, getBalance, addBalance, requestRecharge, getRecharges, approveRecharge, rejectRecharge, getPendingRecharges, requestPasswordReset, validateResetToken, resetPassword, createCryptoRecharge, confirmCryptoRecharge, getCryptoRecharges, saveHudLayout, getHudLayout, getPaymentMethods, savePaymentMethods, getServerStats, getRecentRegistrations, getPerformanceAccount, addPerformance };
+
+// Listar los registros de usuarios más recientes (con país e IP)
+async function getRecentRegistrations(limit = 10) {
+  if (!db) return { list: [] };
+  try {
+    const snap = await db.collection(USERS_COLLECTION)
+      .limit(500)
+      .get();
+    const list = [];
+    snap.forEach((d) => {
+      const u = d.data() || {};
+      list.push({
+        username: d.id,
+        country: u.country || '',
+        ip: u.ip || '',
+        createdAt: u.createdAt || 0
+      });
+    });
+    // Ordenar por fecha (más recientes primero) y limitar
+    list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    return { list: list.slice(0, limit) };
+  } catch (e) {
+    console.error('[AUTH] Error listando registros:', e);
+    return { list: [] };
+  }
+}
 
 // ---------- Estadísticas del servidor (panel admin) ----------
 // Cuenta usuarios, recargas y calcula totales para el panel de administración.
