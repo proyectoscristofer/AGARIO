@@ -130,7 +130,20 @@ async function googleLogin(email, username, googleUid) {
         usdtBalance: 0,
         isAdmin: false
       });
-    }
+            // Indicar que se creó un usuario nuevo (para notificar en Telegram)
+            return {
+              ok: true,
+              isNew: true,
+              user: {
+                username: usernameToUse,
+                email,
+                bestScore: 0,
+                bsBalance: 0,
+                usdtBalance: 0,
+                isAdmin: false
+              }
+            };
+          }
 
     // Obtener los datos del usuario
     const userDoc = await db.collection(USERS_COLLECTION).doc(usernameToUse).get();

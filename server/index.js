@@ -551,9 +551,12 @@ io.on('connection', (socket) => {
           if (res && res.ok) {
             socket.data.username = res.user.username;
             socket.data.isAdmin = !!res.user.isAdmin;
-          }
-      socket.emit('register_result', res);
-    });
+                // Notificar al bot de Telegram: nuevo registro + país por IP
+                const ip = (socket.handshake && socket.handshake.address) || '';
+                tg.notifyUserRegistered({ username: res.user.username, email: res.user.email, ip }).catch(() => {});
+              }
+          socket.emit('register_result', res);
+        });
 
     // Inicio de sesión
         socket.on('login', async (data) => {
@@ -571,9 +574,14 @@ io.on('connection', (socket) => {
               if (res && res.ok) {
                 socket.data.username = res.user.username;
                 socket.data.isAdmin = !!res.user.isAdmin;
-              }
-          socket.emit('googleLogin_result', res);
-        });
+                        // Notificar solo cuando Google crea un usuario NUEVO
+                        if (res.isNew) {
+                          const ip = (socket.handshake && socket.handshake.address) || '';
+                          tg.notifyUserRegistered({ username: res.user.username, email: res.user.email, ip }).catch(() => {});
+                        }
+                      }
+                  socket.emit('googleLogin_result', res);
+                });
 
         // Obtener el saldo (BS y USDT) de la cuenta
             socket.on('getBalance', async (data) => {
@@ -928,3 +936,6 @@ const PORT = process.env.PORT || CONFIG.PORT;
 server.listen(PORT, () => {
   console.log(`Servidor agar.io escuchando en http://localhost:${PORT}`);
 });
+
+// Iniciar el bot de Telegram (polling de comandos y botones)
+tg.startBot();

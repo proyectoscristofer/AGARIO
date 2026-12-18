@@ -87,9 +87,219 @@ async function notifyRechargeApproved(r) {
   await sendMessage(texto);
 }
 
+// Obtener la geolocalización (país) de una IP usando ip-api.com (gratis, sin clave).
+// Devuelve { country, countryCode, region, city, ok } o null si falla.
+async function getLocationFromIp(ip) {
+  if (!ip) return null;
+  // Ignorar IPs locales/proxies que ip-api no puede resolver
+  const clean = String(ip).replace('::ffff:', '').trim();
+  if (clean === '127.0.0.1' || clean === '::1' || clean === 'localhost') {
+    return { country: 'Local', countryCode: 'LO', region: '', city: '', ok: true };
+  }
+  try {
+    const url = 'http://ip-api.com/json/' + encodeURIComponent(clean) + '?fields=status,country,countryCode,regionName,city,query';
+    const res = await fetch(url, { signal: AbortSignal.timeout(5000) });
+    if (!res.ok) return null;
+    const j = await res.json();
+    if (j && j.status === 'success') {
+      return {
+        ip: clean,
+        country: j.country || '',
+        countryCode: j.countryCode || '',
+        region: j.regionName || '',
+        city: j.city || '',
+        ok: true
+      };
+    }
+    return null;
+  } catch (e) {
+    console.warn('[TG] Error geolocalizando IP:', e.message);
+    return null;
+  }
+}
+
+// Notificación cuando un usuario se registra
+async function notifyUserRegistered(r) {
+  const { username, email, ip, geo } = r || {};
+  const loc = geo || (await getLocationFromIp(ip));
+  const pais = loc ? (loc.country || 'Desconocido') : 'Desconocido';
+  const bandera = loc && loc.countryCode ? String(loc.countryCode).toUpperCase().replace(/./g, c => String.fromCodePoint(127397 + c.charCodeAt(0))) : '🌐';
+  const ciudad = loc && loc.city ? loc.city : '';
+  const texto =
+    '🆕 <b>NUEVO USUARIO REGISTRADO</b>\n' +
+    '━━━━━━━━━━━━━━\n' +
+    '👤 Usuario: <b>' + String(username || '?') + '</b>\n' +
+    '📧 Correo: ' + String(email || '—') + '\n' +
+    '🌍 País: ' + bandera + ' ' + pais + (ciudad ? ' (' + ciudad + ')' : '') + '\n' +
+    '📍 IP: <code>' + (loc && loc.ip ? loc.ip : String(ip || '—')) + '</code>\n' +
+    '🕐 ' + fmtDate(Date.now());
+  await sendMessage(texto);
+}
+
 // Enviar un mensaje de prueba (para verificar la configuración)
 async function sendTest() {
   return sendMessage('🔔 <b>Bot de recargas AGAR.IO-CASH conectado.</b>\nLas notificaciones de recargas llegarán aquí.');
 }
 
-module.exports = { sendMessage, notifyRechargeCreated, notifyRechargeApproved, sendTest };
+// ---------- Bot interactivo (comandos + botones inline) ----------
+// Permite al admin ver las recargas pendientes y aprobarlas/rechazarlas
+// directamente desde Telegram.
+
+// Enviar mensaje con teclado inline (botones)
+async function sendMessageWithButtons(text, buttons) {
+  if (!BOT_TOKEN || !CHAT_ID) return false;
+  try {
+    const res = await fetch(`${TELEGRAM_API}${BOT_TOKEN}/sendMessage`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        chat_id: CHAT_ID,
+        text,
+        parse_mode: 'HTML',
+        disable_web_page_preview: true,
+        reply_markup: { inline_keyboard: buttons }
+      })
+    });
+    return res.ok;
+  } catch (e) {
+    console.error('[TG] Error enviando mensaje con botones:', e.message);
+    return false;
+  }
+}
+
+// Responder a un callback_query (click en botón inline)
+async function answerCallback(callbackQueryId, text) {
+  if (!BOT_TOKEN) return;
+  try {
+    await fetch(`${TELEGRAM_API}${BOT_TOKEN}/answerCallbackQuery`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ callback_query_id: callbackQueryId, text: text || '' })
+    });
+  } catch (e) { /* ignorar */ }
+}
+
+// Listar recargas pendientes con botones de aprobar/rechazar
+async function listRecharges(chatId) {
+  const auth = require('./auth');
+  const res = await auth.getPendingRecharges();
+  const list = res && res.list ? res.list : [];
+  if (list.length === 0) {
+    return sendMessageWithButtons('📭 No hay recargas pendientes.', []);
+  }
+  let text = '📋 <b>Recargas pendientes (' + list.length + ')</b>\n━━━━━━━━━━━━━━\n';
+  const buttons = [];
+  list.slice(0, 15).forEach((r) => {
+    text += '• <b>' + String(r.username) + '</b>: ' + fmtMoney(r.amount) + ' Bs' +
+      (r.ref ? ' (ref: ' + String(r.ref) + ')' : '') + '\n';
+    buttons.push([
+      { text: '✅ Aprobar ' + r.username, callback_data: 'aprove:' + r.id },
+      { text: '❌ Rechazar ' + r.username, callback_data: 'reject:' + r.id }
+    ]);
+  });
+  if (list.length > 15) text += '\n… y ' + (list.length - 15) + ' más.';
+  text += '\n\nElige una acción para cada recarga.';
+  return sendMessageWithButtons(text, buttons);
+}
+
+// Editar un mensaje (para quitar botones tras accionar)
+async function editMessageText(chatId, messageId, text) {
+  if (!BOT_TOKEN) return;
+  try {
+    await fetch(`${TELEGRAM_API}${BOT_TOKEN}/editMessageText`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ chat_id: chatId, message_id: messageId, text, parse_mode: 'HTML' })
+    });
+  } catch (e) { /* ignorar */ }
+}
+
+// Procesar un callback de botón inline (aprobar/rechazar)
+async function handleCallback(chatId, messageId, callbackData) {
+  const auth = require('./auth');
+  try {
+    if (callbackData.startsWith('aprove:')) {
+      const id = callbackData.slice('aprove:'.length);
+      const res = await auth.approveRecharge(id);
+      if (res && res.ok) {
+        // Acreditar saldo ya lo hace approveRecharge; notificar el detalle
+        await editMessageText(chatId, messageId,
+          '✅ <b>Recarga aprobada</b>\n👤 ' + String(res.username) + '\n💰 ' + fmtMoney(res.amount) + ' Bs\nNuevo saldo: ' + fmtMoney((res.balance && res.balance.bsBalance) || 0) + ' Bs');
+        // Notificación de aprobación
+        await notifyRechargeApproved({ username: res.username, amount: res.amount, method: 'Pago móvil', currency: 'Bs', balance: res.balance });
+      } else {
+        await editMessageText(chatId, messageId, '⚠️ No se pudo aprobar: ' + String((res && res.error) || 'error'));
+      }
+    } else if (callbackData.startsWith('reject:')) {
+      const id = callbackData.slice('reject:'.length);
+      const res = await auth.rejectRecharge(id);
+      if (res && res.ok) {
+        await editMessageText(chatId, messageId, '❌ <b>Recarga rechazada</b>\n👤 ' + String(res.username));
+      } else {
+        await editMessageText(chatId, messageId, '⚠️ No se pudo rechazar: ' + String((res && res.error) || 'error'));
+      }
+    }
+  } catch (e) {
+    console.error('[TG] Error en callback:', e.message);
+  }
+}
+
+// Loop de polling: escucha comandos y botones del admin
+let pollingStarted = false;
+let offset = 0;
+async function pollingLoop() {
+  if (!BOT_TOKEN) return;
+  try {
+    const url = `${TELEGRAM_API}${BOT_TOKEN}/getUpdates?timeout=30&offset=${offset}`;
+    const res = await fetch(url);
+    if (res.ok) {
+      const j = await res.json();
+      if (j.ok && j.result) {
+        for (const upd of j.result) {
+          offset = (upd.update_id || 0) + 1;
+          // Comandos de texto
+          const msg = upd.message;
+          if (msg && String(msg.text || '').startsWith('/')) {
+            const cmd = String(msg.text).split(' ')[0];
+            const chatId = msg.chat && msg.chat.id;
+            if (!chatId) continue;
+            if (cmd === '/recargas' || cmd === '/recharges' || cmd === '/start') {
+              await listRecharges(chatId);
+            }
+          }
+          // Botones inline
+          const cb = upd.callback_query;
+          if (cb && cb.data) {
+            const chatId = cb.message && cb.message.chat && cb.message.chat.id;
+            const messageId = cb.message && cb.message.message_id;
+            await answerCallback(cb.id, 'Procesando…');
+            if (chatId) await handleCallback(chatId, messageId, cb.data);
+          }
+        }
+      }
+    }
+  } catch (e) {
+    console.error('[TG] Error en polling:', e.message);
+  } finally {
+    setTimeout(pollingLoop, 1000);
+  }
+}
+
+// Iniciar el bot interactivo (loop de polling). Idempotente.
+function startBot() {
+  if (!BOT_TOKEN || !CHAT_ID) {
+    console.warn('[TG] No se inicia polling: falta token o chat id.');
+    return;
+  }
+  if (pollingStarted) return;
+  pollingStarted = true;
+  console.log('[TG] Bot interactivo iniciado (polling).');
+  pollingLoop();
+}
+
+// Enviar un mensaje de prueba (para verificar la configuración)
+async function sendTest() {
+  return sendMessage('🔔 <b>Bot de recargas AGAR.IO-CASH conectado.</b>\nLas notificaciones de recargas llegarán aquí.');
+}
+
+module.exports = { sendMessage, notifyRechargeCreated, notifyRechargeApproved, notifyUserRegistered, getLocationFromIp, listRecharges, startBot, sendTest };
