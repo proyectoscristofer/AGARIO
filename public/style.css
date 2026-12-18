@@ -41,8 +41,11 @@ body {
   z-index: 10;
   overflow: hidden;
   padding: 16px;
-  gap: 8px;
-}
+    /* Espacio para la barra (58px) + banner a ancho completo (altura = 25.3vw
+       por su proporción 2016x509) para que el contenido no quede oculto */
+    padding-top: calc(58px + 25.3vw);
+    gap: 8px;
+  }
 
 /* Centrar el contenido del menÃº con margin auto (funciona con overflow:
    si el contenido es mÃ¡s alto que la pantalla, se puede hacer scroll) */
@@ -296,6 +299,29 @@ body {
   align-items: center;
   gap: 10px;
   pointer-events: auto;
+}
+
+/* Banner superior (imagen top) debajo de la barra: ocupa todo el ancho */
+.menu-top-banner {
+  position: fixed;
+  top: 58px;
+  left: 0;
+  right: 0;
+  width: 100vw;
+  height: auto;
+  display: block;
+  margin: 0;
+  border-radius: 0;
+  pointer-events: none;
+  user-select: none;
+  object-fit: cover;
+  z-index: 14;
+}
+
+@media (max-width: 600px) {
+  .menu-top-banner {
+    top: 52px;
+  }
 }
 
 /* Responsivo: en pantallas pequeÃ±as los botones se envuelven y se compactan */
