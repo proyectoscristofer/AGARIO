@@ -45,7 +45,20 @@ body {
     gap: 8px;
   }
 
-/* Centrar el contenido del menÃº con margin auto (funciona con overflow:
+    /* Pantalla horizontal (celular en horizontal) o PC ancha: fondo horizontal */
+    @media (orientation: landscape) and (min-width: 601px) {
+      #menu {
+        background:
+          radial-gradient(circle at 15% 15%, rgba(77, 171, 247, 0.2), transparent 45%),
+          radial-gradient(circle at 85% 20%, rgba(255, 107, 107, 0.15), transparent 40%),
+          radial-gradient(circle at 80% 85%, rgba(255, 212, 59, 0.12), transparent 45%),
+          radial-gradient(circle at 20% 85%, rgba(81, 207, 102, 0.1), transparent 40%),
+          url('fondo-h.jpeg') center / cover no-repeat,
+          linear-gradient(160deg, #16294a, #0a1120 60%, #0d1520);
+      }
+    }
+
+    /* Centrar el contenido del menÃº con margin auto (funciona con overflow:
    si el contenido es mÃ¡s alto que la pantalla, se puede hacer scroll) */
 #menu .logo,
 #menu .tagline,
