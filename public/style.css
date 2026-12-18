@@ -3700,10 +3700,11 @@ body.hud-editing .hud-editable:hover {
   #menu {
     padding: 4px 10px;
     gap: 2px;
-      justify-content: flex-start;
-      overflow-y: auto;
-      overflow-x: hidden;
-    }
+        justify-content: center;
+        align-items: center;
+        overflow-y: auto;
+        overflow-x: hidden;
+      }
 
   /* Layout horizontal: logo arriba, contenido debajo en fila */
   .logo {
@@ -3724,7 +3725,8 @@ body.hud-editing .hud-editable:hover {
     flex-wrap: wrap;
     width: 100%;
     justify-content: center;
-  }
+      margin: auto; /* siempre centrado en landscape */
+    }
 
   .menu-side {
     gap: 6px;
