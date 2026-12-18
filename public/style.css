@@ -917,13 +917,13 @@ body {
   }
 }
 
-  /* Botones de selecciÃ³n de sala */
+  /* Botones de selecciÃ³n de sala: estilo acorde al fondo (azul profundo + acento verde) */
   .room-btn {
     width: 100%;
     padding: 14px 16px;
     border-radius: 14px;
-    border: 2px solid rgba(255, 255, 255, 0.25);
-    background: rgba(255, 255, 255, 0.08);
+      border: 2px solid rgba(64, 204, 221, 0.4);
+      background: linear-gradient(135deg, rgba(14, 21, 47, 0.85), rgba(43, 62, 102, 0.6));
     color: #fff;
     font-size: 15px;
     font-weight: 700;
@@ -957,9 +957,9 @@ body {
 
   .room-btn:hover {
   transform: scale(1.03);
-  background: rgba(255, 255, 255, 0.15);
-  border-color: rgba(255, 255, 255, 0.5);
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+    background: linear-gradient(135deg, rgba(43, 62, 102, 0.95), rgba(64, 204, 221, 0.35));
+    border-color: rgba(64, 204, 221, 0.7);
+    box-shadow: 0 4px 18px rgba(64, 204, 221, 0.2);
 }
 
 .room-btn.selected {
@@ -2178,17 +2178,17 @@ body {
   font-size: 14px;
   font-weight: 700;
   color: #fff;
-  background: rgba(255, 255, 255, 0.08);
-  border: 2px solid rgba(255, 255, 255, 0.15);
+  background: linear-gradient(135deg, rgba(14, 21, 47, 0.85), rgba(43, 62, 102, 0.6));
+  border: 2px solid rgba(64, 204, 221, 0.35);
   border-radius: 12px;
   cursor: pointer;
   transition: background 0.15s, transform 0.15s, box-shadow 0.15s;
 }
 
 .auth-btns button:hover {
-  background: rgba(255, 255, 255, 0.18);
+  background: linear-gradient(135deg, rgba(43, 62, 102, 0.95), rgba(64, 204, 221, 0.3));
   transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  box-shadow: 0 4px 12px rgba(64, 204, 221, 0.2);
 }
 
 #auth-register-btn {
