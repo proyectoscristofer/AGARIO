@@ -579,9 +579,14 @@ class Game {
         // Los que salieron por puerta o ganaron (exited) se conservan
         // para que index.js pueda acreditarles el dinero recolectado.
               // Los bots muertos se conservan: reaparecen en la siguiente ronda.
-              for (const [id, p] of this.players) {
-                if (p.cells.length === 0 && !p.exited && !p.isBot) this.players.delete(id);
-              }
+                              // IMPORTANTE: no eliminar a un humano muerto que aún NO fue
+                              // notificado (deathNotified=false): el loop de index.js debe
+                              // enviarle el evento 'died' primero, o el jugador queda colgado.
+                              for (const [id, p] of this.players) {
+                                if (p.cells.length === 0 && !p.exited && !p.isBot && p.deathNotified) {
+                                  this.players.delete(id);
+                                }
+                              }
               // Reiniciar el lobby: la sala se vuelve a abrir para la próxima ronda
               this.lobby.open = false;
               this.lobby.closed = false;

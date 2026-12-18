@@ -2100,7 +2100,6 @@ function drawWebs() {
 // bodyColor: color de la célula (para los párpados y la boca).
 function drawEyes(x, y, r, dirX, dirY, blink, grow, bodyColor) {
   if (r < 12) return; // células demasiado pequeñas
-  const s = 1;
   const eyeDist = r * 0.28;                 // separación entre ojos
   const eyeR = Math.max(2, r * 0.15);       // radio del ojo
   const pupR = Math.max(1, eyeR * 0.45);    // radio de la pupila
@@ -2113,7 +2112,7 @@ function drawEyes(x, y, r, dirX, dirY, blink, grow, bodyColor) {
   const px = -dy;
   const py = dx;
 
-  // Centros de los ojos (desplazados ligeramente hacia arriba del centro)
+  // Centros de los ojos (desplazados en la dirección de la mirada)
   const e1x = x + px * eyeDist + dx * r * 0.08;
   const e1y = y + py * eyeDist + dy * r * 0.08;
   const e2x = x - px * eyeDist + dx * r * 0.08;
@@ -2126,56 +2125,65 @@ function drawEyes(x, y, r, dirX, dirY, blink, grow, bodyColor) {
   const pup2x = e2x + dx * shift;
   const pup2y = e2y + dy * shift;
 
-  // --- Ojos ---
+  // --- Ojos (cada uno con su propio path para no conectar líneas) ---
   ctx.fillStyle = '#ffffff';
-  ctx.beginPath();
-  ctx.arc(e1x, e1y, eyeR, 0, Math.PI * 2);
-  ctx.arc(e2x, e2y, eyeR, 0, Math.PI * 2);
-  ctx.fill();
   ctx.strokeStyle = 'rgba(0,0,0,0.25)';
   ctx.lineWidth = 1.5;
+  // Ojo 1
+  ctx.beginPath();
+  ctx.arc(e1x, e1y, eyeR, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+  // Ojo 2
+  ctx.beginPath();
+  ctx.arc(e2x, e2y, eyeR, 0, Math.PI * 2);
+  ctx.fill();
   ctx.stroke();
 
   // Pupilas: se mueven hacia la dirección
   ctx.fillStyle = '#111827';
+  ctx.strokeStyle = 'transparent';
   ctx.beginPath();
   ctx.arc(pup1x, pup1y, pupR, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.beginPath();
   ctx.arc(pup2x, pup2y, pupR, 0, Math.PI * 2);
   ctx.fill();
-  // Brillo
+  // Brillo (puntito blanco)
   ctx.fillStyle = '#ffffff';
   ctx.beginPath();
   ctx.arc(pup1x - pupR * 0.3, pup1y - pupR * 0.3, pupR * 0.3, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.beginPath();
   ctx.arc(pup2x - pupR * 0.3, pup2y - pupR * 0.3, pupR * 0.3, 0, Math.PI * 2);
   ctx.fill();
 
-  // --- Parpadeo: los párpados bajan (tapando el ojo con el color del cuerpo) ---
-  if (blink > 0) {
-    const cover = blink; // 1 = cerrado
-    ctx.fillStyle = bodyColor || '#2b3e66';
-    ctx.strokeStyle = 'rgba(0,0,0,0.25)';
-    ctx.lineWidth = 1.5;
-    // Tapar cada ojo con una elipse vertical que crece según el blink
-    ctx.beginPath();
-    ctx.ellipse(e1x, e1y, eyeR, eyeR * cover, 0, 0, Math.PI * 2);
-    ctx.ellipse(e2x, e2y, eyeR, eyeR * cover, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-  }
+  // --- Parpadeo: un párpado del color del cuerpo baja sobre cada ojo ---
+    if (blink > 0) {
+      const lidH = eyeR * 2 * blink; // altura del párpado (0 = abierto, 2*eyeR = cerrado)
+      ctx.fillStyle = bodyColor || '#2b3e66';
+      // Párpado ojo 1: baja desde el borde superior del ojo
+      ctx.fillRect(e1x - eyeR, e1y - eyeR, eyeR * 2, lidH);
+      // Párpado ojo 2
+      ctx.fillRect(e2x - eyeR, e2y - eyeR, eyeR * 2, lidH);
+    }
 
-  // --- Boca: se abre y mastica cuando grow > 0 ---
-  // La boca está debajo de los ojos, hacia la dirección de movimiento
-  const mouthX = x - dx * r * 0.1;
-  const mouthY = y + r * 0.32;
-  // Masticar: la boca se abre/cierra con un seno rápido cuando come
+  // --- Boca: se orienta en la dirección de los ojos y mastica cuando come ---
+  // La boca se coloca frente a los ojos (en la dirección de la mirada)
+  const mouthX = x + dx * r * 0.15;
+  const mouthY = y + dy * r * 0.15;
+  // Masticar: se abre/cierra rápido cuando crece (come)
   const chew = (grow > 0.02) ? (0.5 + 0.5 * Math.sin(performance.now() / 90)) : 0.15;
-  const mouthOpen = r * 0.14 * (0.4 + chew);
-  const mouthW = r * 0.22;
+  const mouthOpen = r * 0.12 * (0.4 + chew);
+  const mouthW = r * 0.2;
+  // Ángulo de la boca = ángulo de la dirección
+  const mouthAngle = Math.atan2(dy, dx);
   ctx.save();
-  // Boca (elipse oscura)
+  ctx.translate(mouthX, mouthY);
+  ctx.rotate(mouthAngle);
   ctx.fillStyle = 'rgba(0,0,0,0.55)';
   ctx.beginPath();
-  ctx.ellipse(mouthX, mouthY, mouthW, mouthOpen, 0, 0, Math.PI * 2);
+  ctx.ellipse(0, 0, mouthW, mouthOpen, 0, 0, Math.PI * 2);
   ctx.fill();
   ctx.restore();
 }
