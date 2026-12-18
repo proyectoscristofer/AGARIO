@@ -193,12 +193,18 @@ async function answerCallback(callbackQueryId, text) {
   } catch (e) { /* ignorar */ }
 }
 
-// Menú principal con botones flotantes
+// Menú principal con botones flotantes (diseño llamativo)
 async function showMenu(chatId) {
-  const text = '🎮 <b>AGAR.IO-CASH — Panel de administración</b>\n━━━━━━━━━━━━━━\nElige una opción:';
+  const text =
+    '🟢🟢🟢🟢🟢🟢🟢🟢🟢🟢\n' +
+    '<b>🍀 AGAR.IO-CASH</b>\n' +
+    '<i>Panel de administración</i>\n' +
+    '🟢🟢🟢🟢🟢🟢🟢🟢🟢🟢\n\n' +
+    '🎛 <b>Menú principal</b>\n' +
+    '👇 Elige una opción:';
   const buttons = [
     [
-      { text: '📋 Recargas pendientes', callback_data: 'menu:recargas' },
+      { text: '💳 Recargas pendientes', callback_data: 'menu:recargas' },
       { text: '📊 Estadísticas', callback_data: 'menu:stats' }
     ],
     [
@@ -218,23 +224,29 @@ async function listRecharges(chatId) {
   const res = await auth.getPendingRecharges();
   const list = res && res.list ? res.list : [];
   if (list.length === 0) {
-    return sendMessageWithButtons('📭 No hay recargas pendientes.', [
-      [{ text: '🏠 Menú', callback_data: 'menu:inicio' }]
+    return sendMessageWithButtons('🟢🟢🟢🟢🟢🟢🟢🟢🟢🟢\n<b>💳 RECARGAS</b>\n🟢🟢🟢🟢🟢🟢🟢🟢🟢🟢\n\n✅ No hay recargas pendientes.\nTodo está al día.', [
+      [{ text: '🏠 Menú principal', callback_data: 'menu:inicio' }]
     ]);
   }
-  let text = '📋 <b>Recargas pendientes (' + list.length + ')</b>\n━━━━━━━━━━━━━━\n';
+  let text =
+    '🟢🟢🟢🟢🟢🟢🟢🟢🟢🟢\n' +
+    '<b>💳 RECARGAS PENDIENTES</b>\n' +
+    '🟢🟢🟢🟢🟢🟢🟢🟢🟢🟢\n\n' +
+    '⏳ <b>' + list.length + '</b> esperando revisión:\n━━━━━━━━━━━━━━\n';
   const buttons = [];
-  list.slice(0, 10).forEach((r) => {
-    text += '• <b>' + String(r.username) + '</b>: ' + fmtMoney(r.amount) + ' Bs' +
-      (r.ref ? ' (ref: ' + String(r.ref) + ')' : '') + '\n';
+  list.slice(0, 10).forEach((r, i) => {
+    text += '\n' + (i + 1) + '. 👤 <b>' + String(r.username) + '</b>\n' +
+      '    💰 <b>' + fmtMoney(r.amount) + ' Bs</b>' +
+      (r.ref ? '\n    🧾 Ref: <code>' + String(r.ref) + '</code>' : '') + '\n' +
+      '    🕐 ' + fmtDate(r.createdAt);
     buttons.push([
-      { text: '✅ ' + r.username, callback_data: 'aprove:bs:' + r.id },
-      { text: '❌ ' + r.username, callback_data: 'reject:bs:' + r.id }
+      { text: '✅ Aprobar', callback_data: 'aprove:bs:' + r.id },
+      { text: '❌ Rechazar', callback_data: 'reject:bs:' + r.id }
     ]);
   });
-  if (list.length > 10) text += '\n… y ' + (list.length - 10) + ' más.';
-  text += '\n\nElige una acción para cada recarga.';
-  buttons.push([{ text: '🏠 Menú', callback_data: 'menu:inicio' }]);
+  if (list.length > 10) text += '\n\n… y ' + (list.length - 10) + ' más.';
+  text += '\n\n👇 Toca un botón para cada recarga:';
+  buttons.push([{ text: '🏠 Menú principal', callback_data: 'menu:inicio' }]);
   return sendMessageWithButtons(text, buttons);
 }
 
@@ -246,21 +258,24 @@ async function showStats(chatId) {
   const p = await auth.getPerformanceAccount();
   const perf = (p && p.account) || {};
   const text =
-    '📊 <b>Estadísticas del servidor</b>\n━━━━━━━━━━━━━━\n' +
+    '🟢🟢🟢🟢🟢🟢🟢🟢🟢🟢\n' +
+    '<b>📊 ESTADÍSTICAS</b>\n' +
+    '🟢🟢🟢🟢🟢🟢🟢🟢🟢🟢\n\n' +
     '👥 Usuarios: <b>' + (st.users || 0) + '</b>\n' +
     '💳 Recargas totales: <b>' + (st.recharges || 0) + '</b>\n' +
     '⏳ Pendientes: <b>' + (st.pendingRecharges || 0) + '</b>\n' +
-    '✅ Aprobadas: <b>' + (st.approvedRecharges || 0) + '</b>\n' +
-    '💰 Total Bs acreditados: <b>' + fmtMoney(st.totalBsPaid || 0) + '</b>\n' +
-    '💵 Total USDT acreditados: <b>' + fmtMoney(st.totalUsdtPaid || 0) + '</b>\n' +
-    '━━━━━━━━━━━━━━\n' +
+    '✅ Aprobadas: <b>' + (st.approvedRecharges || 0) + '</b>\n\n' +
+    '💰 Total Bs acreditados: <b>' + fmtMoney(st.totalBsPaid || 0) + ' Bs</b>\n' +
+    '💵 Total USDT acreditados: <b>' + fmtMoney(st.totalUsdtPaid || 0) + ' USDT</b>\n\n' +
+    '──────────────\n' +
+    '<b>📈 RENDIMIENTO</b>\n' +
     '🤖 Comido por bots: <b>' + fmtMoney(perf.byBotsBs || 0) + ' Bs / ' + fmtMoney(perf.byBotsUsdt || 0) + ' USDT</b>\n' +
     '🔴 Zona roja: <b>' + fmtMoney(perf.byZoneBs || 0) + ' Bs / ' + fmtMoney(perf.byZoneUsdt || 0) + ' USDT</b>\n' +
-    '📈 Bot kills: <b>' + (perf.botKills || 0) + '</b> | Zona kills: <b>' + (perf.zoneKills || 0) + '</b>';
+    '💀 Bot kills: <b>' + (perf.botKills || 0) + '</b> | Zona kills: <b>' + (perf.zoneKills || 0) + '</b>';
   return sendMessageWithButtons(text, [
     [
-      { text: '📋 Recargas', callback_data: 'menu:recargas' },
-      { text: '🏠 Menú', callback_data: 'menu:inicio' }
+      { text: '💳 Recargas', callback_data: 'menu:recargas' },
+      { text: '🏠 Menú principal', callback_data: 'menu:inicio' }
     ]
   ]);
 }
@@ -270,16 +285,22 @@ async function showRegistros(chatId) {
   const auth = require('./auth');
   const snap = await auth.getRecentRegistrations && auth.getRecentRegistrations();
   if (!snap || !snap.list || snap.list.length === 0) {
-    return sendMessageWithButtons('👥 Aún no hay registros recientes.', [
-      [{ text: '🏠 Menú', callback_data: 'menu:inicio' }]
+    return sendMessageWithButtons('🟢🟢🟢🟢🟢🟢🟢🟢🟢🟢\n<b>👥 NUEVOS REGISTROS</b>\n🟢🟢🟢🟢🟢🟢🟢🟢🟢🟢\n\nAún no hay registros recientes.', [
+      [{ text: '🏠 Menú principal', callback_data: 'menu:inicio' }]
     ]);
   }
-  let text = '👥 <b>Últimos registros</b>\n━━━━━━━━━━━━━━\n';
-  snap.list.slice(0, 10).forEach((u) => {
-    text += '• <b>' + String(u.username) + '</b> — ' + String(u.country || '?') + ' (' + fmtDate(u.createdAt) + ')\n';
+  let text =
+    '🟢🟢🟢🟢🟢🟢🟢🟢🟢🟢\n' +
+    '<b>👥 NUEVOS REGISTROS</b>\n' +
+    '🟢🟢🟢🟢🟢🟢🟢🟢🟢🟢\n\n';
+  snap.list.slice(0, 10).forEach((u, i) => {
+    const bandera = String(u.country || '').trim() ? '🌍' : '❓';
+    text += (i + 1) + '. 👤 <b>' + String(u.username) + '</b>\n' +
+      '    ' + bandera + ' ' + (u.country || 'Desconocido') + '\n' +
+      '    🕐 ' + fmtDate(u.createdAt) + '\n';
   });
   return sendMessageWithButtons(text, [
-    [{ text: '🏠 Menú', callback_data: 'menu:inicio' }]
+    [{ text: '🏠 Menú principal', callback_data: 'menu:inicio' }]
   ]);
 }
 
