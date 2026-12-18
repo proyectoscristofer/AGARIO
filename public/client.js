@@ -923,6 +923,9 @@ socket.on('state', (data) => {
 // ---------- Entrada ----------
 let mouseX = 0;
 let mouseY = 0;
+// Parpadeo de ojos (0 = abiertos, >0 = cerrado progresivamente)
+let eyeBlink = 0;
+let eyeBlinkTimer = 0;
 let mouseDown = false;
 
 canvas.addEventListener('mousemove', (e) => {
@@ -2090,6 +2093,74 @@ function drawWebs() {
   }
 }
 
+// Dibujar 2 ojos animados en una célula.
+// x,y: centro de la célula; r: radio; dirX,dirY: dirección hacia donde miran;
+// blink: si parpadea en este frame (0-1); scale: escala extra (grow).
+function drawEyes(x, y, r, dirX, dirY, blink, scale) {
+  if (r < 10) return; // células demasiado pequeñas
+  const s = scale || 1;
+  // Evitar ojos en células demasiado pequeñas o en modo muy bajo
+  const eyeDist = r * 0.28 * s;        // separación entre ojos
+  const eyeR = Math.max(1.5, r * 0.16 * s); // radio del ojo
+  const pupR = Math.max(1, eyeR * 0.5);     // radio de la pupila
+
+  // Normalizar dirección (apunta hacia el cursor / movimiento)
+  const len = Math.sqrt(dirX * dirX + dirY * dirY) || 1;
+  const dx = dirX / len;
+  const dy = dirY / len;
+  // Dirección perpendicular
+  const px = -dy;
+  const py = dx;
+
+  // Centros de los ojos
+  const e1x = x + px * eyeDist + dx * r * 0.12;
+  const e1y = y + py * eyeDist + dy * r * 0.12;
+  const e2x = x - px * eyeDist + dx * r * 0.12;
+  const e2y = y - py * eyeDist + dy * r * 0.12;
+
+  // Pupilas desplazadas hacia la dirección
+  const shift = eyeR * 0.35;
+  const pup1x = e1x + dx * shift;
+  const pup1y = e1y + dy * shift;
+  const pup2x = e2x + dx * shift;
+  const pup2y = e2y + dy * shift;
+
+  // Ojos: blanco
+  ctx.fillStyle = '#ffffff';
+  ctx.beginPath();
+  ctx.arc(e1x, e1y, eyeR, 0, Math.PI * 2);
+  ctx.arc(e2x, e2y, eyeR, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(0,0,0,0.25)';
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+
+  // Pupilas: negras, se mueven hacia la dirección
+  ctx.fillStyle = '#111827';
+  ctx.beginPath();
+  ctx.arc(pup1x, pup1y, pupR, 0, Math.PI * 2);
+  ctx.arc(pup2x, pup2y, pupR, 0, Math.PI * 2);
+  ctx.fill();
+  // Brillo
+  ctx.fillStyle = '#ffffff';
+  ctx.beginPath();
+  ctx.arc(pup1x - pupR * 0.3, pup1y - pupR * 0.3, pupR * 0.35, 0, Math.PI * 2);
+  ctx.arc(pup2x - pupR * 0.3, pup2y - pupR * 0.3, pupR * 0.35, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Parpadeo: dibujar un párpado (línea) sobre los ojos cuando blink > 0
+  if (blink > 0) {
+      ctx.strokeStyle = 'rgba(0,0,0,0.5)';
+      ctx.lineWidth = eyeR * 0.35;
+      ctx.beginPath();
+      ctx.moveTo(e1x - eyeR, e1y);
+      ctx.lineTo(e1x + eyeR, e1y);
+      ctx.moveTo(e2x - eyeR, e2y);
+      ctx.lineTo(e2x + eyeR, e2y);
+      ctx.stroke();
+    }
+  }
+
 function drawCells() {
   // En móvil/Safari con muchas células propias (dividido), solo se dibuja el
   // nombre en la célula más grande (strokeText+fillText es costoso en iPhone)
@@ -2103,13 +2174,23 @@ function drawCells() {
       }
     }
   }
-  for (const cell of renderCells.values()) {
-    const r = cell.r ;
-    const x = cell.x;
-    const y = cell.y;
-    const isMine = game.playerCells.has(cell.id);
+  // Dirección del mouse en coordenadas de mundo (para que los ojos de mis
+    // células miren hacia donde apunto)
+    let mouseWorldX = 0, mouseWorldY = 0;
+    const rect = canvas.getBoundingClientRect();
+    mouseWorldX = camera.x + (mouseX - rect.left - viewW / 2) / camera.zoom;
+    mouseWorldY = camera.y + (mouseY - rect.top - viewH / 2) / camera.zoom;
 
-    // Efectos de deformación y crecimiento
+    for (const cell of renderCells.values()) {
+      const r = cell.r ;
+      const x = cell.x;
+      const y = cell.y;
+      const isMine = game.playerCells.has(cell.id);
+      // Dirección de los ojos de esta célula (hacia el mouse si es mía)
+      const mdx = mouseWorldX - x;
+      const mdy = mouseWorldY - y;
+
+      // Efectos de deformación y crecimiento
         const fx = cellFx.get(cell.id) || { stretch: 0, angle: 0, grow: 0, wallDeformX: 0, wallDeformY: 0, wallNormalX: 0, wallNormalY: 0, cellDeformX: 0, cellDeformY: 0, cellNormalX: 0, cellNormalY: 0 };
         // Pulso de crecimiento: la célula se hincha (overshoot) y rebota.
         // El pulso añade un brillo extra que se desvanece con el rebote.
@@ -2143,8 +2224,8 @@ function drawCells() {
         ctx.textBaseline = 'middle';
         ctx.strokeStyle = 'rgba(0,0,0,0.6)';
         ctx.lineWidth = 3;
-        ctx.strokeText(cell.name, x, y);
-        ctx.fillText(cell.name, x, y);
+              ctx.strokeText(cell.name, x, y + rr * 0.3);
+              ctx.fillText(cell.name, x, y + rr * 0.3);
       }
       // Resaltar mis células
       if (isMine) {
@@ -2154,8 +2235,14 @@ function drawCells() {
         ctx.ellipse(x, y, rr * (1 + stretch), rr * (1 - stretch * 0.5), angle, 0, Math.PI * 2);
         ctx.stroke();
       }
-      continue;
-    }
+            // Ojos animados (apuntan al mouse si es mía, o hacia el movimiento)
+            if (isMine) {
+              drawEyes(x, y - rr * 0.1, rr, mdx, mdy, eyeBlink, growScale);
+            } else {
+              drawEyes(x, y - rr * 0.1, rr, Math.cos(angle), Math.sin(angle), eyeBlink, growScale);
+            }
+            continue;
+          }
 
     // Deformación localizada por pared: los puntos del contorno que apuntan
     // hacia la pared se desplazan hacia el centro, aplanando solo esa cara.
@@ -2301,19 +2388,27 @@ function drawCells() {
 
     // Nombre: en móvil/Safari con muchas células propias (dividido) solo se
     // dibuja en la célula más grande (strokeText+fillText es costoso en iPhone)
-    const drawName = biggestMineId === null || cell.id === biggestMineId;
-    if (r > 12 && drawName) {
-      ctx.fillStyle = '#fff';
-      ctx.font = `bold ${Math.max(10, r * 0.4)}px Arial`;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.strokeStyle = 'rgba(0,0,0,0.6)';
-      ctx.lineWidth = 3 ;
-      ctx.strokeText(cell.name, cx, cy);
-            ctx.fillText(cell.name, cx, cy);
-    }
+        // El nombre se desplaza hacia abajo para dejar espacio a los ojos.
+        const drawName = biggestMineId === null || cell.id === biggestMineId;
+        if (r > 12 && drawName) {
+          ctx.fillStyle = '#fff';
+          ctx.font = `bold ${Math.max(10, r * 0.4)}px Arial`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.strokeStyle = 'rgba(0,0,0,0.6)';
+          ctx.lineWidth = 3 ;
+          ctx.strokeText(cell.name, cx, cy + r * 0.3);
+                ctx.fillText(cell.name, cx, cy + r * 0.3);
+        }
 
-    // Resaltar mis células
+        // Ojos animados (apuntan al mouse si es mía, o hacia el movimiento)
+        if (isMine) {
+          drawEyes(cx, cy - r * 0.1, r, mdx, mdy, eyeBlink, growScale);
+        } else {
+          drawEyes(cx, cy - r * 0.1, r, Math.cos(angle), Math.sin(angle), eyeBlink, growScale);
+        }
+
+        // Resaltar mis células
     if (isMine) {
       ctx.strokeStyle = 'rgba(255,255,255,0.6)';
       ctx.lineWidth = 3 ;
@@ -2807,8 +2902,18 @@ function render() {
   drawSentinels();
   drawProjectiles();
   drawWebs();
-  drawCells();
-  drawDirectionArrow();
+    // Parpadeo de ojos: cada ~3s se cierran y abren rápidamente
+    eyeBlinkTimer--;
+    if (eyeBlinkTimer <= 0) {
+      eyeBlinkTimer = 150 + Math.random() * 200; // 150-350 frames (~2.5-6s a 60fps)
+      eyeBlink = 1; // iniciar cierre
+    }
+    if (eyeBlink > 0) {
+      eyeBlink -= 0.12; // cerrar y abrir en ~8 frames
+      if (eyeBlink < 0) eyeBlink = 0;
+    }
+    drawCells();
+    drawDirectionArrow();
   drawGuidedTarget();
   drawParticles();
 
